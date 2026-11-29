@@ -1,7 +1,7 @@
 /* Biome « puy_dome » : parapente depuis le sommet du Puy de Dôme (1465 m), un après-midi d'été.
    La surprise : lui, qui a le vertige, a réservé un vol en biplace… et c'est elle qui pilote !
    1. Intro : le sommet (antenne, temple de Mercure, gare du Panoramique), la chaîne des Puys tout autour.
-   2. Gonflage : ✋ lève la voile, ← → pour la garder bien droite au-dessus de vous.
+   2. Gonflage : ✋ lève la voile, ← → pour ramener le curseur dans le vert (la voile se redresse dans ce sens).
    3. Course d'élan : taper ✋ (ou ⤒) très vite ; à mi-pente il prend peur… il faut l'entraîner !
    4. Vol : ← → tourner · ↑ accélérer · ↓ freiner · ⬇ maintenu (C / Espace) = les oreilles, pour descendre plus vite ·
       🪂 ✋ (E) = l'arrondi, tout près du sol. Des thermiques (repérés par les milans 🦅 et les autres voiles) font monter.
@@ -530,7 +530,7 @@ window.AV = window.AV || {};
       var jauge = etat === 'gonflage' || etat === 'course';
       uiJauge.style.opacity = jauge ? '1' : '0';
       if (etat === 'gonflage') {
-        uiJLab.textContent = incl > 0.12 ? '➡ La voile penche à droite : pousse ➡' : incl < -0.12 ? '⬅ La voile penche à gauche : pousse ⬅' : '👍 La voile monte bien droite…';
+        uiJLab.textContent = incl > 0.12 ? '⬅ Elle penche à droite : ramène-la ⬅' : incl < -0.12 ? '➡ Elle penche à gauche : ramène-la ➡' : '👍 La voile monte bien droite… garde le curseur dans le vert';
         uiJFill.style.width = '0'; uiJSeuil.style.left = '50%'; uiJSeuil.style.background = '#7CFC00';
         uiJCur.style.left = (50 + borne(incl / 0.72, -1, 1) * 48) + '%';
         uiJBar.style.background = 'linear-gradient(90deg,rgba(230,57,70,.75) 0%,rgba(230,57,70,.4) 22%,rgba(124,252,0,.45) 38%,rgba(124,252,0,.45) 62%,rgba(230,57,70,.4) 78%,rgba(230,57,70,.75) 100%)';
@@ -556,7 +556,7 @@ window.AV = window.AV || {};
         return '<b>' + nomLui + ' :</b> Justement. Avec toi, j\'ai pas peur ❤ (enfin… un peu)';
       }
       if (etat === 'pret') return '🪂 La voile est étalée derrière vous · ✋ pour la gonfler !';
-      if (etat === 'gonflage') return tactile() ? '🕹️ Joystick ⬅ ➡ : reste bien sous la voile' : '⬅ ➡ (Q / D) : reste bien sous la voile';
+      if (etat === 'gonflage') return tactile() ? '🕹️ Joystick ⬅ ➡ : ramène le curseur dans le vert (la voile se redresse)' : '⬅ ➡ (Q / D) : ramène le curseur dans le vert (la voile se redresse)';
       if (etat === 'course') return '🏃 COURS ! Tape ' + (tactile() ? '🏃' : 'E ou Espace') + ' le plus vite possible jusqu\'à ce que la voile vous soulève !';
       if (etat === 'vol' && tVol < 9 && tVol > 2) return tactile() ? '🕹️ Joystick ← → : tourner · ↑ accélérer · ↓ freiner · ⬇ maintenu : les oreilles · 🪂 : arrondi'
         : '← → : tourner · ↑ accélérer · ↓ freiner · Espace / C maintenu : les oreilles · E : arrondi';
@@ -640,7 +640,7 @@ window.AV = window.AV || {};
       var tg = tEtat, kInf = 1 - Math.pow(1 - Math.min(1, tg / 2.4), 3);
       if (tg > 0.6) {
         var rafale = (Math.sin(tTotal * 1.3 + p1) + 0.6 * Math.sin(tTotal * 2.9 + p2)) * 0.9 * kD;
-        incV += (rafale + incl * 0.9 - e.x * 2.4 - incV * 1.6) * dt;
+        incV += (rafale * 0.7 + incl * 0.6 + e.x * 2.4 - incV * 1.6) * dt; // ⬅ ➡ = on redresse la voile dans ce sens (intuitif)
         incl += incV * dt;
       }
       voile.rotation.set(AV.lerp(beta0, -0.05, kInf), 0, -incl); voile.scale.z = AV.lerp(0.15, 1, lisse(0.1, 0.7, kInf));
@@ -660,7 +660,7 @@ window.AV = window.AV || {};
       cameraVers(camera, derriere(12, 4.5, 5), devant(-2, 2.5), dt, 3);
       if (tEtat > 1.3) {
         placerAuDepart(); etat = 'pret'; tEtat = 0; boutons();
-        dire('Oups ! La voile est retombée sur le côté… ✋ pour réessayer (pousse du côté où elle penche)', 4.5);
+        dire('Oups ! La voile est retombée sur le côté… ✋ pour réessayer (si elle penche à droite, ramène-la à gauche ⬅, et inversement)', 4.5);
       }
     }
 

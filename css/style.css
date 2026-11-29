@@ -296,6 +296,9 @@ video { width: 100%; max-height: 58vh; border-radius: 16px; background: #000; di
 .pz-plateau { position: relative; width: min(900px, 100%, calc((100vh - 360px) * var(--ar, 1))); width: min(900px, 100%, calc((100dvh - 360px) * var(--ar, 1))); min-width: min(280px, 100%); margin: 0 auto; border-radius: 6px; background: rgba(90, 70, 50, .1); box-shadow: inset 0 0 0 2px rgba(90, 70, 50, .18); }
 .pz-fantome, .pz-modele { position: absolute; inset: 0; background-size: 100% 100%; border-radius: 6px; pointer-events: none; transition: opacity .5s; }
 .pz-fantome { opacity: 0; filter: grayscale(.4); }
+.pz-grille { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity .5s; }
+.pz-grille rect { fill: none; stroke: rgba(90, 70, 50, .45); stroke-width: 1.6px; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
+.pz-plateau.fini .pz-grille { opacity: 0; }
 .pz-plateau.silhouette .pz-fantome { opacity: .24; }
 .pz-modele { opacity: 0; z-index: 3; }
 .pz-modele.visible { opacity: 1; }

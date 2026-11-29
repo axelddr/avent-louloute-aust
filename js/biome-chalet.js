@@ -1,7 +1,7 @@
 /* Biome « chalet » : le chalet de Camprieu (Saint-Sauveur-Camprieu, 1100 m, au pied de l'Aigoual), une fin d'après-midi d'été.
    Elle se promène librement (terrasse sur pilotis, escalier, jardin en pente) ; lui reste sur la terrasse avec son verre.
    En bas du jardin, une slackline tendue entre deux hêtres : ✋ pour monter dessus.
-   Équilibre : joystick / flèches ← → pour se rattraper (pousse du côté où tu penches), ↑ pour avancer pas à pas, ↓ reculer,
+   Équilibre : joystick / flèches ← → pour garder le curseur dans le vert (on se redresse dans le sens poussé), ↑ pour avancer pas à pas, ↓ reculer,
    ✋ pour sauter de la ligne. Chaque chute rend la ligne un peu plus calme ; après 3 chutes, il descend te tenir la main.
    Au bout : il la rejoint, gros câlin… et la surprise de jours.js s'ouvre. */
 window.AV = window.AV || {};
@@ -337,7 +337,7 @@ window.AV = window.AV || {};
       }
       if (etat === 'monte') return '🤸 Un pied, puis l\'autre…';
       if (etat === 'equilibre') {
-        if (grace > 0 || (s < 1.4 && nChutes === 0)) return tactile() ? '🕹️ Joystick ← → : rattrape-toi (pousse du côté où tu penches) · ↑ : avance · ✋ : sauter' : '← → : rattrape-toi (pousse du côté où tu penches) · ↑ : avance · E : sauter de la ligne';
+        if (grace > 0 || (s < 1.4 && nChutes === 0)) return tactile() ? '🕹️ Joystick ← → : garde le curseur dans le vert · ↑ : avance · ✋ : sauter' : '← → : garde le curseur dans le vert · ↑ : avance · E : sauter de la ligne';
         return null;
       }
       return null;
@@ -369,7 +369,7 @@ window.AV = window.AV || {};
       if (!vis) return;
       uiPt.style.left = (borne((s - 0.6) / (LEN - 1.2), 0, 1) * 100) + '%';
       uiCur.style.left = (50 + borne(th / 0.62, -1, 1) * 48) + '%';
-      uiLab.textContent = th > 0.15 ? '➡ Tu penches à droite : pousse ➡' : th < -0.15 ? '⬅ Tu penches à gauche : pousse ⬅' : (aide ? '🤝 Il te tient la main…' : '😌 Bien droite… avance doucement ↑');
+      uiLab.textContent = th > 0.15 ? '⬅ Tu penches à droite : ramène-toi ⬅' : th < -0.15 ? '➡ Tu penches à gauche : ramène-toi ➡' : (aide ? '🤝 Il te tient la main…' : '😌 Curseur dans le vert… avance doucement ↑');
     }
 
     // ---------- Monter / descendre ----------
@@ -450,9 +450,10 @@ window.AV = window.AV || {};
         var avant = phase; phase += dt * Math.abs(s - s0) / Math.max(dt, 1e-4) * 9;
         if (Math.floor(avant / Math.PI) !== Math.floor(phase / Math.PI)) { om += (Math.random() - 0.5) * 0.36 * diff; AV.audio.pas('bois'); }
         var bouge = Math.min(1, Math.abs(vit) / 0.5);
-        var pert = grace > 0 ? 0 : (Math.sin(tTotal * 1.7 + p1) + 0.7 * Math.sin(tTotal * 3.1 + p2) + 0.4 * Math.sin(tTotal * 5.3)) * (0.35 + 0.6 * bouge) * diff;
-        var Gv = (2.0 + 0.8 * diff) * (grace > 0 ? 0.3 : 1);
-        var acc = Gv * Math.sin(th) + pert - e.x * 3.6 - om * 1.6 - (aide ? th * 2.2 : 0);
+        var pert = grace > 0 ? 0 : (Math.sin(tTotal * 1.7 + p1) + 0.7 * Math.sin(tTotal * 3.1 + p2) + 0.4 * Math.sin(tTotal * 5.3)) * (0.22 + 0.38 * bouge) * diff;
+        var Gv = (1.1 + 0.5 * diff) * (grace > 0 ? 0.3 : 1);
+        // ⬅ ➡ = on se redresse dans ce sens (comme la voile du parapente) : on penche à droite → ⬅ ramène au centre
+        var acc = Gv * Math.sin(th) + pert + e.x * 3.4 - om * 2.2 - (aide ? th * 2.2 : 0);
         om += acc * dt; th += om * dt;
         off = AV.lerp(off, -th * 0.16 + Math.sin(tTotal * 2.1) * 0.015 * bouge, Math.min(1, dt * 6));
         majLigne(s, true, off);

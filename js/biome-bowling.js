@@ -129,7 +129,7 @@ window.AV = window.AV || {};
     var nomLui = cfg.copain || 'Axel', nomElle = cfg.copine || 'Océane';
     var mo = new AV.Monde({
       rayon: 30, hauteur: H, surface: 'bois', ciel: CIEL, brouillard: [40, 120],
-      depart: { x: 0.6, z: 6.4, angle: Math.PI }, theme: 'bowling', ambiance: 'foule', autorise: autorise
+      depart: { x: 0.6, z: 6.4, angle: Math.PI }, theme: 'bowling', ambiance: null, autorise: autorise
     });
     mo.loin = 200;
     mo.sansAnimal = true;
@@ -346,14 +346,16 @@ window.AV = window.AV || {};
     // ---------- La flèche de visée (+ ligne pointillée jusqu'aux quilles) ----------
     var fleche = new THREE.Group(); G.add(fleche);
     var sh = new THREE.Shape(); sh.moveTo(0, 0.32); sh.lineTo(0.13, 0); sh.lineTo(0.045, 0); sh.lineTo(0.045, -0.25); sh.lineTo(-0.045, -0.25); sh.lineTo(-0.045, 0); sh.lineTo(-0.13, 0); sh.lineTo(0, 0.32);
-    var fm = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({ color: '#ffe04a', transparent: true, opacity: 0.9, depthWrite: false })); fm.rotation.x = -Math.PI / 2; fm.position.set(0, 0.012, -0.8); fleche.add(fm);
-    for (var pt = 0; pt < 24; pt++) { var dot = new THREE.Mesh(new THREE.CircleGeometry(0.018, 6), new THREE.MeshBasicMaterial({ color: '#ffe04a', transparent: true, opacity: 0.55, depthWrite: false })); dot.rotation.x = -Math.PI / 2; dot.position.set(0, 0.011, -1.6 - pt * 0.7); fleche.add(dot); }
+    // flèche bien visible : grande, jaune vif avec un contour sombre, dessinée par-dessus la piste
+    var fmC = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({ color: '#2a1630', transparent: true, opacity: 0.85, depthWrite: false, depthTest: false })); fmC.rotation.x = -Math.PI / 2; fmC.scale.set(2.3, 2.3, 1); fmC.position.set(0, 0.013, -2.35); fmC.renderOrder = 5; fleche.add(fmC);
+    var fm = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({ color: '#ffe600', transparent: true, opacity: 1, depthWrite: false, depthTest: false })); fm.rotation.x = -Math.PI / 2; fm.scale.set(1.9, 1.9, 1); fm.position.set(0, 0.014, -2.38); fm.renderOrder = 6; fleche.add(fm);
+    for (var pt = 0; pt < 26; pt++) { var dot = new THREE.Mesh(new THREE.CircleGeometry(0.035, 8), new THREE.MeshBasicMaterial({ color: '#ffe600', transparent: true, opacity: 0.9, depthWrite: false, depthTest: false })); dot.rotation.x = -Math.PI / 2; dot.position.set(0, 0.011, -3.3 - pt * 0.62); fleche.add(dot); }
     fleche.visible = false;
 
     // ---------- Déroulé de la partie ----------
     var SCRIPT = [[0, 3], [4, 0], [10], [10], [10]];
     var api = null, etat = 'debut', sim = null, simAcc = 0, tE = 0, tAim = 0, vite = 1, auto = false, lance = null, bouleC = null, camSuit = false, camInit = false, banniere = null, parole = null, aOsc = 0, sonFait = false, finFaite = false;
-    var camP = new THREE.Vector3(), camL = new THREE.Vector3();
+    var camP = new THREE.Vector3(), camL = new THREE.Vector3(), vTmpP = new THREE.Vector3(), vTmpL = new THREE.Vector3();
     function dire(t, d) { parole = { texte: t, t: d || 3.2 }; }
     function axelDit(t, d) { dire('<b>' + nomLui + ' :</b> ' + t, d || 3.4); }
     function sousTitre() { if (api) api.titre('Jour ' + cfg.jour + ' · ' + cfg.titre, '🎳 ' + nomElle + ' ' + total('oce') + ' – ' + total('axel') + ' ' + nomLui + ' · frame ' + Math.min(frame, 5) + '/5'); }
@@ -414,7 +416,7 @@ window.AV = window.AV || {};
       var c = cadre(); c.push(n); dessinerScore(); sousTitre();
       var strike = c.length === 1 && n === 10, spare = c.length === 2 && c[0] + n === 10;
       var txt = strike ? 'STRIKE ! ✖️' : spare ? 'SPARE ! ◢' : n === 0 ? (sim.b.gout ? 'Gouttière… 😬' : 'Zéro… 😬') : n + (n > 1 ? ' quilles' : ' quille');
-      banniere = AV.texteSprite(txt, { largeur: 1.5 }); banniere.position.set(0, 0.85, HP + 1.4); G.add(banniere);
+      banniere = AV.texteSprite(txt, { largeur: strike || spare ? 1.5 : 1.0, contour: 'rgba(20,20,40,.85)' }); banniere.position.set(0, 0.85, HP + 1.4); G.add(banniere);
       if (strike || spare) AV.audio.bravo && AV.audio.bravo();
       if (qui === 'oce') {
         if (strike) { fete = 2; axelDit('UN STRIKE ?! Je suis amoureux d\'une championne 😍', 3.4); }
@@ -498,7 +500,16 @@ window.AV = window.AV || {};
       for (var e = emojis.length - 1; e >= 0; e--) { var em = emojis[e]; em.t += dt; em.s.position.y += dt * 0.6; em.s.material.opacity = Math.max(0, 1 - em.t / 3); if (em.t > 3) { G.remove(em.s); AV.detruire(em.s); emojis.splice(e, 1); } }
     });
     // la caméra suit la boule jusqu'aux quilles
+    var camVise = null;
     mo.surCamera = function (camera, dt) {
+      // pendant la visée sur la piste : caméra haute derrière Océane, pour bien voir la flèche et la ligne jusqu'aux quilles
+      if (etat === 'oceVise' && fleche.visible && J) {
+        var kv = 1 - Math.exp(-(dt || 0.016) * 4), jx = J.position.x, jz = J.position.z;
+        if (!camVise) camVise = { p: camera.position.clone(), l: new THREE.Vector3(jx, 0, jz - 4) };
+        camVise.p.lerp(vTmpP.set(jx + 0.85, 3.3, jz + 2.1), kv); camVise.l.lerp(vTmpL.set(jx * 0.3, 0, jz - 6.5), kv); // un peu sur le côté : elle ne cache plus la flèche
+        camera.position.copy(camVise.p); camera.lookAt(camVise.l); return;
+      }
+      camVise = null;
       if (!camSuit || !sim) return;
       if (!camInit) { camInit = true; camP.copy(camera.position); camL.set(0, 0.3, -6); }
       var b = sim.b, pos, look, k = 1 - Math.exp(-(dt || 0.016) * 5);

@@ -640,6 +640,15 @@ window.AV = window.AV || {};
       plateau.style.aspectRatio = W + ' / ' + Hh;
       [plateau, barre, bacZone].forEach(function (e) { e.style.setProperty('--ar', (W / Hh).toFixed(4)); });
       fantome.style.backgroundImage = modele.style.backgroundImage = 'url("' + url + '")';
+      // grille en pointillés : l'emplacement de chaque pièce (sans l'image)
+      var svgNS = 'http://www.w3.org/2000/svg', grille = document.createElementNS(svgNS, 'svg');
+      grille.setAttribute('class', 'pz-grille'); grille.setAttribute('viewBox', '0 0 ' + W + ' ' + Hh); grille.setAttribute('preserveAspectRatio', 'none');
+      for (var gr = 0; gr < R; gr++) for (var gc = 0; gc < C; gc++) {
+        var rc = document.createElementNS(svgNS, 'rect');
+        rc.setAttribute('x', gc * cw + 1.5); rc.setAttribute('y', gr * ch + 1.5); rc.setAttribute('width', cw - 3); rc.setAttribute('height', ch - 3); rc.setAttribute('rx', 3);
+        grille.appendChild(rc);
+      }
+      plateau.insertBefore(grille, fantome);
       // tenons / creux : tirés au hasard mais toujours les mêmes pour une photo donnée
       var graine = 7; for (var i = 0; i < url.length && i < 400; i++) graine = (graine * 31 + url.charCodeAt(i)) % 2147483647;
       function alea() { graine = (graine * 16807) % 2147483647; return graine / 2147483647; }

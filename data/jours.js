@@ -174,7 +174,7 @@ window.JOURS = [
     puzzle: { fichiers: ["media/appart/9689eb49-731a-4217-8686-1ea9ae4cdbd2.jpg"], pieces: 50, texte: "" },
     // le livre scanné : mets les pages dans media/livre/ (page01.jpg, page02.jpg, …) et indique leur nombre
     // (la page 1 = la couverture) — ou donne la liste exacte dans pages: ["media/livre/xxx.jpg", ...]
-    livre: { titre: "Notre livre 📖", dossier: "media/livre/", nombre: 0, extension: ".jpg", texte: "" } },
+    livre: { titre: "Notre carnet des Dolomites 📖", dossier: "media/livre/", nombre: 25, extension: ".jpg", texte: "" } },
 
   // Jour 11 : descente de trail à fond ! ← → pour se décaler, ⤒ (ou ✋) pour sauter.
   // Un obstacle percuté = les clés tombent : il faut passer dessus pour les ramasser, sinon retour à la dernière balise.
@@ -286,7 +286,7 @@ window.JOURS = [
       texte: "Edith t'apporte un coloriage magique 🕊️ Colorie-le ici, ou imprime-le pour le faire aux crayons ❤", signature: "— Moi ❤" } },
 
   // Jour 22 : le chalet de Camprieu. Lui sirote un verre sur la terrasse ; en bas du jardin, une slackline entre deux hêtres.
-  // ✋ près du hêtre de gauche pour monter · ← → pour se rattraper (pousse du côté où tu penches) · ↑ avancer · ↓ reculer · ✋ sauter de la ligne.
+  // ✋ près du hêtre de gauche pour monter · ← → pour garder le curseur dans le vert (on se redresse dans le sens poussé) · ↑ avancer · ↓ reculer · ✋ sauter de la ligne.
   // Chaque chute calme un peu la ligne ; après 3 chutes, il descend te tenir la main. Au bout : câlin… et la surprise.
   { jour: 22, graine: 13, titre: "La slackline du chalet", sousTitre: "Camprieu, au pied de l'Aigoual… on joue les funambules ? 🤸",
     biome: "chalet", copain: "Axel", copine: "Océane",

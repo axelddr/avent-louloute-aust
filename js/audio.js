@@ -30,7 +30,7 @@ window.AV = window.AV || {};
     chambre:     { base: 60, gamme: [0, 3, 5, 7, 10, 12, 15], tempo: 104, onde: 'triangle' },
     lagazuoi:    { base: 62, gamme: [0, 2, 4, 5, 7, 9, 12, 14, 16], tempo: 90, onde: 'triangle', grelots: true },
     comedie:     { base: 62, gamme: [0, 2, 4, 7, 9, 11, 12, 14, 16], tempo: 88, onde: 'triangle', grelots: true },
-    lumieres:    { base: 57, gamme: [0, 4, 7, 11, 14, 16, 19, 21], tempo: 58, onde: 'sine', grelots: true },
+    lumieres:    { base: 57, gamme: [0, 4, 7, 11, 14, 16, 19, 21], tempo: 92, onde: 'sine', compose: true }, // la musique du spectacle (voir spectacle())
     restinclieres: { base: 62, gamme: [0, 2, 4, 5, 7, 9, 11, 12, 14], tempo: 76, onde: 'triangle', grelots: true },
     anniv:       { base: 62, gamme: [0, 2, 4, 5, 7, 9, 12, 14, 16], tempo: 96, onde: 'triangle', grelots: true },
     piscine:     { base: 57, gamme: [0, 2, 3, 5, 7, 8, 10, 12], tempo: 140, onde: 'sawtooth', trance: true }, // jour 24 : c'est Loïs qui mixe (AV.audio.trance)
@@ -75,6 +75,7 @@ window.AV = window.AV || {};
     if (prochain < ctx.currentTime) prochain = ctx.currentTime + 0.05;
     while (prochain < ctx.currentTime + 0.25) {
       var t = prochain, g = theme.gamme;
+      if (theme.compose) { spectacle(t, pas, dur); pas++; prochain += dur; continue; }
       if (pas % 16 === 0) note(theme.base - 12 + g[[0, 3, 4, 2][(pas / 16) % 4] % g.length], t, dur * 14, 0.22, 'sine', busMusique);
       if (pas % 2 === 0 ? Math.random() < 0.8 : Math.random() < 0.25) {
         degre += Math.floor(Math.random() * 5) - 2;
@@ -87,6 +88,30 @@ window.AV = window.AV || {};
       pas++;
       prochain += dur;
     }
+  }
+
+  // ---------- Musique du spectacle de lumières (Comédie) : morceau composé, Ré - La - Si m - Sol ----------
+  // pas = croche ; 8 croches par mesure. Pad + arpège dès le début, mélodie de cloches et pulsation douce ensuite.
+  var SP_ACC = [[62, 66, 69], [57, 61, 64], [59, 62, 66], [55, 59, 62]], SP_BASSE = [38, 33, 35, 31];
+  var SP_MEL = [[78, 0, 76, 0, 74, 0, 76, 0], [73, 0, 0, 76, 0, 0, 73, 0], [71, 0, 74, 0, 78, 0, 81, 0], [79, 0, 0, 78, 0, 76, 74, 0],
+                [78, 0, 81, 0, 83, 0, 81, 0], [76, 0, 0, 78, 0, 0, 76, 0], [74, 0, 78, 0, 83, 0, 86, 0], [83, 0, 0, 81, 0, 78, 79, 0]];
+  function spectacle(t, k, d) {
+    var mes = Math.floor(k / 8), p = k % 8, m = mes % 4, acc = SP_ACC[m], tour = Math.floor(mes / 4);
+    if (p === 0) { // pad (accord tenu) + basse
+      acc.forEach(function (n) { note(n, t, d * 8.5, 0.07, 'sine', busMusique); note(n + 12, t, d * 7, 0.025, 'triangle', busMusique); });
+      note(SP_BASSE[m], t, d * 7.5, 0.2, 'sine', busMusique);
+    }
+    if (tour >= 1 && p === 4) note(SP_BASSE[m] + 12, t, d * 3, 0.1, 'sine', busMusique);
+    var arp = [acc[0], acc[1], acc[2], acc[0] + 12, acc[2], acc[1], acc[2] + 12, acc[1] + 12][p] + 12; // arpège scintillant
+    note(arp, t, d * 2.2, tour === 0 ? 0.045 : 0.06, 'triangle', busMusique);
+    if (tour >= 1) { var mm = SP_MEL[(mes % 8)][p]; if (mm) note(mm, t, d * 3.5, 0.075, 'sine', busMusique); } // la mélodie
+    if (tour >= 2 && p % 2 === 0 && ctx) { // pulsation douce
+      var o = ctx.createOscillator(), gk = ctx.createGain(); o.type = 'sine';
+      o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+      gk.gain.setValueAtTime(0.32, t); gk.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+      o.connect(gk); gk.connect(busMusique); o.start(t); o.stop(t + 0.32);
+    }
+    if (tour >= 2 && p % 4 === 2) note(acc[2] + 36, t, 0.5, 0.02, 'sine', busMusique); // petites étoiles
   }
 
   function bruitCourt(frequence, q, duree, vol, t) {
@@ -417,7 +442,7 @@ window.AV = window.AV || {};
       s.start(); lfo.start();
       projo = { s: s, g: g, lfo: lfo };
     },
-    theme: function (nom) { theme = themes[nom] || themes.defaut; degre = 3; },
+    theme: function (nom) { theme = themes[nom] || themes.defaut; degre = 3; if (theme.compose) pas = 0; },
     pas: function (surface) {
       if (!ctx) return;
       var s = surfaces[surface] || surfaces.herbe;

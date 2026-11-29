@@ -90,7 +90,10 @@ window.AV = window.AV || {};
       x.lineTo(r, c.height - 4); x.quadraticCurveTo(4, c.height - 4, 4, c.height - r);
       x.lineTo(4, r); x.quadraticCurveTo(4, 4, r, 4); x.fill();
     }
-    x.font = '900 ' + Math.round(taille * (opts.echelle || 0.62)) + 'px Nunito, sans-serif';
+    var tp = Math.round(taille * (opts.echelle || 0.62));
+    x.font = '900 ' + tp + 'px Nunito, sans-serif';
+    var lt = x.measureText(texte).width; // texte trop long : on réduit la police pour qu'il tienne (sinon il est coupé)
+    if (lt > c.width * 0.92) { tp = Math.floor(tp * c.width * 0.92 / lt); x.font = '900 ' + tp + 'px Nunito, sans-serif'; }
     x.textAlign = 'center'; x.textBaseline = 'middle';
     if (opts.contour) { x.lineWidth = taille * 0.08; x.strokeStyle = opts.contour; x.strokeText(texte, c.width / 2, c.height / 2 + 4); }
     x.fillStyle = opts.couleur || '#fff';
