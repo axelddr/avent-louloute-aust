@@ -552,9 +552,11 @@ window.AV = window.AV || {};
       if (p.label) { p.m.groupe.remove(p.label); AV.detruire(p.label); }
       var r = p.commande && RECETTES[p.f.cocktail], t = p.nom;
       if (p.commande === 'a_prendre') t = p.nom + ' 🙋';
-      else if (p.commande === 'attente') t = p.nom + ' ⏳ ' + r.emoji;
+      else if (p.commande === 'attente') t = p.nom + ' ' + r.emoji + ' ' + Math.max(0, Math.ceil(p.chrono || 0)) + 's';
       else if (p.commande === 'servi') t = p.nom + ' ' + r.emoji + '✔';
-      p.label = AV.texteSprite(t, { fond: p.commande === 'a_prendre' ? 'rgba(214,64,120,.9)' : 'rgba(27,35,64,.85)', largeur: 1.3, echelle: 0.36, couleur: p.commande === 'a_prendre' ? '#fff' : '#ffe08a' });
+      var urgent = p.commande === 'attente' && p.chrono < 15;
+      p.label = AV.texteSprite(t, { fond: p.commande === 'a_prendre' ? 'rgba(214,64,120,.9)' : urgent ? 'rgba(200,40,40,.92)' : 'rgba(27,35,64,.85)', largeur: p.commande === 'attente' ? 1.8 : 1.3, echelle: p.commande === 'attente' ? 0.25 : 0.36, couleur: p.commande === 'a_prendre' || urgent ? '#fff' : '#ffe08a' });
+      p.labelS = p.commande === 'attente' ? Math.ceil(p.chrono) : null;
       p.label.position.y = p.pose === 'allonge' ? 1.3 : 2.4; p.m.groupe.add(p.label);
     }
     function poser(p) {
@@ -572,6 +574,14 @@ window.AV = window.AV || {};
     var loisP = gens.filter(function (q) { return q.dj; })[0];
     var nomDJ = loisP ? loisP.nom : 'Loïs';
     var aServir = gens.filter(function (q) { return q.commande; }), nServis = 0;
+    var CHRONO = cfg.chronoCocktail || 50; // secondes pour préparer + apporter chaque cocktail
+    function tropTard(p) { // le copain s'impatiente : il faudra reprendre sa commande
+      p.rates = (p.rates || 0) + 1; p.commande = 'a_prendre'; p.chrono = 0; etiquette(p);
+      if (porte && porte.pour === p) lacher();
+      if (prep && prep.p === p) { fermerPanneau(); dire('⏱ Trop tard pour le ' + RECETTES[p.f.cocktail].nom + ' de ' + p.nom + ' !', 3.5); }
+      AV.audio.erreur();
+      pDit(p, auHasard(['Bon… il arrive ce ' + RECETTES[p.f.cocktail].nom + ' ? 😤 Je recommande !', 'J\'ai eu le temps de faire 10 longueurs 🏊 Tu me le refais ?', 'Le service est lent ce soir 😜 Allez, on recommence !']), 4.5);
+    }
 
     // ---------- Axel : il suit Océane ----------
     var pA = AV.avatars.couleurs.peauA;
@@ -656,9 +666,11 @@ window.AV = window.AV || {};
     // ---------- Prendre les commandes, servir ----------
     function parlerA(p) {
       if (p.commande === 'a_prendre') {
+        p.rates = p.rates || 0;
+        p.chrono = CHRONO + p.rates * 20; // un peu plus de temps à chaque nouvel essai : jamais bloquée
         p.commande = 'attente'; etiquette(p);
         var r = RECETTES[p.f.cocktail];
-        pDit(p, (p.f.commande || 'Tu me ferais un ' + r.nom + ' ? 😍') + ' <i>(' + r.emoji + ' ' + r.nom + ' → bar à cocktails)</i>', 5.5);
+        pDit(p, (p.f.commande || 'Tu me ferais un ' + r.nom + ' ? 😍') + ' <i>(' + r.emoji + ' ' + r.nom + ' → bar à cocktails, ⏱ ' + p.chrono + ' s !)</i>', 5.5);
         AV.audio.ping(1.2);
         if (!aide.commande) { aide.commande = true; setTimeout(function () { if (phase === 'cocktails' && !porte) luiDit('Le bar à cocktails, c\'est le chariot en bois, à droite du pool house 🍹', 4.5); }, 5800); }
         return;
@@ -708,7 +720,9 @@ window.AV = window.AV || {};
       ui.innerHTML = '';
       var haut = document.createElement('div'); haut.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px';
       var ti = document.createElement('div'); ti.style.cssText = 'font:900 20px Nunito,sans-serif'; ti.innerHTML = r.emoji + ' ' + r.nom + ' <span style="font-weight:700;opacity:.8">pour ' + prep.p.nom + '</span>';
-      haut.appendChild(ti); haut.appendChild(bouton('✕', 'background:rgba(255,255,255,.15);color:#fff', fermerPanneau)); ui.appendChild(haut);
+      var ch = document.createElement('div'); ch.style.cssText = 'margin-left:auto;padding:4px 10px;border-radius:12px;font:900 17px Nunito,sans-serif;background:rgba(255,255,255,.15)';
+      ch.textContent = '⏱ ' + Math.ceil(prep.p.chrono || 0) + ' s'; prep.chronoEl = ch;
+      haut.appendChild(ti); haut.appendChild(ch); haut.appendChild(bouton('✕', 'background:rgba(255,255,255,.15);color:#fff', fermerPanneau)); ui.appendChild(haut);
       if (att.length > 1) { // plusieurs commandes en attente : on choisit
         var tabs = document.createElement('div'); tabs.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px';
         att.forEach(function (q) { tabs.appendChild(bouton(RECETTES[q.f.cocktail].emoji + ' ' + q.nom, q === prep.p ? 'background:#ffd24a;color:#2b2340' : 'background:rgba(255,255,255,.14);color:#fff', function () { prep = { p: q, rec: q.f.cocktail, mis: [], shake: 0, pret: false, glace: false }; dessinerPanneau(); })); });
@@ -1057,6 +1071,13 @@ window.AV = window.AV || {};
       tPhase += dt;
       if (parole) parole.t -= dt; if (luiParle > 0) luiParle -= dt;
       majProche(jp);
+      if (phase === 'cocktails') gens.forEach(function (q) {
+        if (q.commande !== 'attente') return;
+        q.chrono -= dt;
+        if (q.chrono <= 0) { tropTard(q); return; }
+        if (Math.ceil(q.chrono) !== q.labelS) etiquette(q);
+        if (prep && prep.p === q && prep.chronoEl) { var s = Math.ceil(q.chrono); prep.chronoEl.textContent = '⏱ ' + s + ' s'; prep.chronoEl.style.background = s < 15 ? '#e03a3a' : 'rgba(255,255,255,.15)'; }
+      });
       if (panneauOuvert() && dist(jp.x, jp.z, STATION.x, STATION.z) > 3.2) fermerPanneau();
       var b = battement();
       majLui(dt, t, jp, b);

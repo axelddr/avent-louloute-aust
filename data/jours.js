@@ -183,8 +183,8 @@ window.JOURS = [
   // (tout le tour du mug, format environ 3 × 1, anse au bord gauche/droit) dans mugLui.texture, ex. "media/jour15-mug-lui-deroule.jpg".
   { jour: 15, titre: "Atelier céramique à Restinclières", sousTitre: "Chacun peint son mug… et on se les échange ☕🎨",
     biome: "restinclieres", copain: "Axel", copine: "Océane",
-    mugLui: { texture: "" },
-    surprise: { type: "echange", fichiers: ["media/jour15-mug-lui.jpg"], texte: "Un mug chacun… pour penser à l'autre à chaque café ☕❤", signature: "— Moi ❤" } },
+    mugLui: { texture: "media/jour15-mug-texture.png", fond: "#f6f1e6" },
+    surprise: { type: "echange", fichiers: ["media/j15/2d435502-9897-46d7-893e-325531bce9d4.jpg"], texte: "Un mug chacun… pour penser à l'autre à chaque café ☕❤", signature: "— Moi ❤" } },
   // Jour 16 : le sommet du Lagazuoi (Dolomites, 2752 m). On sort du téléphérique, il te suit partout.
   // Loulou, la mini loutre, a chipé un krapfen à la vitrine du refuge : la serveuse (sur la terrasse) montre les traces de sucre glace.
   // Une fois trouvée, Loulou t'offre un krapfen à croquer… puis le mot et les photos ci-dessous.

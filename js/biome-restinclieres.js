@@ -525,7 +525,7 @@ window.AV = window.AV || {};
     // ---------- Lui, l'animatrice, les autres ----------
     var lui = personne({ qui: 'axel', haut: '#c0392b' }); atelier.add(lui.groupe);
     lui.groupe.position.set(-0.1, 0, -0.72); asseoir(lui, 0.45);
-    var pinceauLui = pinceau('#1f3f9a'); pinceauLui.position.y = -0.6; pinceauLui.rotation.x = 1.2; lui.bras[0].add(pinceauLui);
+    var pinceauLui = pinceau('#d9362b'); // rouge, comme les bandes de son mug pinceauLui.position.y = -0.6; pinceauLui.rotation.x = 1.2; lui.bras[0].add(pinceauLui);
     function poseLuiPeint(t) {
       lui.bras[0].rotation.set(-1.15 + Math.sin(t * 3.1) * 0.08, 0, 0.12 + Math.sin(t * 2.3) * 0.06); // il peint (main droite)
       lui.bras[1].rotation.set(-1.0, 0, -0.05);                                                         // il tient son mug
