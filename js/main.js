@@ -26,6 +26,20 @@ window.AV = window.AV || {};
   var $ = function (id) { return document.getElementById(id); };
 
   // ---------- Progression ----------
+  // Passage du mode test au vrai calendrier : la 1re ouverture « pour de vrai » efface tout ce qui a été joué pendant les essais
+  // sur cet appareil (portes ouvertes, coloriage, mug peint, puzzle…) → tout est vierge pour elle. Seul le réglage musique est gardé.
+  // (?reset=1 dans l'adresse : remise à zéro manuelle, à tout moment)
+  var RESET = params.get('reset') === '1';
+  if (!TEST || RESET) {
+    try {
+      var marque = 'av_reel_' + CONFIG.annee;
+      if (RESET || !localStorage.getItem(marque)) {
+        var cles = []; for (var ic = 0; ic < localStorage.length; ic++) { var kc = localStorage.key(ic); if (kc && kc.indexOf('av_') === 0 && kc !== 'av_musique') cles.push(kc); }
+        cles.forEach(function (kc) { localStorage.removeItem(kc); });
+        if (!TEST) localStorage.setItem(marque, '1'); // en test, on ne pose pas la marque : l'effacement du vrai lancement aura bien lieu
+      }
+    } catch (e) { }
+  }
   var progression = (function () {
     try { var p = JSON.parse(localStorage.getItem('av_progression')); if (p && p.jours) return p; } catch (e) { }
     return { jours: {} };

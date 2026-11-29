@@ -506,7 +506,7 @@ window.AV = window.AV || {};
       if (etat === 'oceVise' && fleche.visible && J) {
         var kv = 1 - Math.exp(-(dt || 0.016) * 4), jx = J.position.x, jz = J.position.z;
         if (!camVise) camVise = { p: camera.position.clone(), l: new THREE.Vector3(jx, 0, jz - 4) };
-        camVise.p.lerp(vTmpP.set(jx + 0.85, 3.3, jz + 2.1), kv); camVise.l.lerp(vTmpL.set(jx * 0.3, 0, jz - 6.5), kv); // un peu sur le côté : elle ne cache plus la flèche
+        camVise.p.lerp(vTmpP.set(jx + 0.75, 2.15, jz + 2.6), kv); camVise.l.lerp(vTmpL.set(jx * 0.2, 0.25, HP + 2), kv); // un peu sur le côté : elle ne cache plus la flèche
         camera.position.copy(camVise.p); camera.lookAt(camVise.l); return;
       }
       camVise = null;
