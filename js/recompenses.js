@@ -896,14 +896,15 @@ window.AV = window.AV || {};
     });
     ctx.restore();
   }
-  function coloriageA4(C, titre, sousTitre) {
+  function coloriageA4(C, titre, sousTitre, toutRempli) {
+    var plein = null; if (toutRempli) { plein = {}; C.zones.forEach(function (z, zi) { plein[zi] = 1; }); }
     var Wp = 1654, Hp = 2339, m = 90, c = document.createElement('canvas'); c.width = Wp; c.height = Hp;
     var x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, Wp, Hp);
     x.fillStyle = '#2b2340'; x.textAlign = 'center'; x.font = '700 92px Caveat, cursive'; x.fillText(titre || 'Coloriage magique ✨', Wp / 2, m + 60);
     x.font = '400 34px Nunito, sans-serif'; x.fillStyle = '#6a6478'; x.fillText(sousTitre || 'Colorie chaque zone avec la couleur de son numéro… et la magie opère ❤', Wp / 2, m + 118);
     var lignes = Math.ceil(C.palette.length / 8), hLeg = 70 + lignes * 120, haut = m + 160, dispoH = Hp - haut - hLeg - m, dispoW = Wp - 2 * m;
     var s = Math.min(dispoW / C.W, dispoH / C.H), ox = (Wp - C.W * s) / 2, oy = haut;
-    coloriageDessin(x, C, ox, oy, s, null, { minPolice: 13, maxPolice: 34, epaisseur: 1.6, trait: '#9a9aa2', chiffres: '#7a7a84' });
+    coloriageDessin(x, C, ox, oy, s, plein, { minPolice: 13, maxPolice: 34, epaisseur: 1.6, trait: '#9a9aa2', chiffres: '#7a7a84' });
     var ly = oy + C.H * s + 70, par = Math.min(8, C.palette.length), pas = (Wp - 2 * m) / par;
     C.palette.forEach(function (p, i) {
       var cx = m + pas * (i % par + 0.5), cy = ly + Math.floor(i / par) * 120 + 30;
@@ -985,7 +986,7 @@ window.AV = window.AV || {};
         bouton('🖨️ Imprimer / 📥 Télécharger', function () { AV.audio.clic(); partager(coloriageA4(C, s.titre, s.consigne), 'coloriage-magique.png', 'Mon coloriage magique ✨', 'Coloriage magique'); });
         bouton('↺ Recommencer', function () { rempli = {}; sauver(); photo.style.opacity = '0'; dessiner(); });
         dessiner(); if (nbFaites() >= total) photo.style.opacity = '1';
-        colEtat = { C: C, finir: function () { C.zones.forEach(function (z, zi) { rempli[zi] = 1; }); sauver(); dessiner(); verifierFin(); }, a4: function () { return coloriageA4(C, s.titre, s.consigne); }, zones: total };
+        colEtat = { C: C, finir: function () { C.zones.forEach(function (z, zi) { rempli[zi] = 1; }); sauver(); dessiner(); verifierFin(); }, a4: function (rempli) { return coloriageA4(C, s.titre, s.consigne, rempli); }, zones: total };
       }, 60);
     };
     img.src = src || '';
