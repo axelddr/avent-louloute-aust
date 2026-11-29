@@ -662,19 +662,19 @@ window.AV = window.AV || {};
     if (fichierVlog) {
       calque = document.createElement('div');
       calque.style.cssText = 'position:fixed;z-index:1;pointer-events:none;background:#000;opacity:0;transition:opacity 1s;display:none;overflow:hidden;box-shadow:0 0 50px 10px rgba(255,190,120,.25)';
-      video = document.createElement('video');
+      video = AV.creerLecteur(fichierVlog); // fichier .mp4 ou lien YouTube
       video.setAttribute('playsinline', ''); video.setAttribute('webkit-playsinline', '');
+      if (video.youtube) calque.style.pointerEvents = 'auto';
       video.preload = 'metadata';
       video.style.cssText = 'width:100%;height:100%;object-fit:contain;display:block;background:#000';
       video.addEventListener('error', function () { videoKO = true; if (filmEnCours) sansVideo(); });
       video.addEventListener('ended', function () { if (filmEnCours && scene && scene.nom === 'canape') scene.arreter(); });
-      video.src = fichierVlog;
-      calque.appendChild(video); document.body.appendChild(calque);
+      calque.appendChild(video.el || video); document.body.appendChild(calque);
     }
     function geste() {
       if (!video || videoKO) return;
       if (besoinSon) { besoinSon = false; video.muted = false; var p = video.play(); if (p && p.catch) p.catch(function () { }); }
-      else if (!deverrouille && !filmEnCours) {
+      else if (!deverrouille && !filmEnCours && !video.youtube) {
         deverrouille = true; video.muted = false; // iPad : on « débloque » la vidéo pendant un geste
         var p2 = video.play(); if (p2 && p2.then) p2.then(function () { if (!filmEnCours) { video.pause(); video.currentTime = 0; } }).catch(function () { });
       }
@@ -1042,7 +1042,7 @@ window.AV = window.AV || {};
     mo.nettoyer = function () {
       document.removeEventListener('touchend', geste, true);
       document.removeEventListener('click', geste, true);
-      if (video) { try { video.pause(); video.removeAttribute('src'); video.load(); } catch (e) { } }
+      if (video) { try { video.pause(); video.removeAttribute('src'); video.load(); if (video.detruire) video.detruire(); } catch (e) { } }
       if (calque && calque.parentNode) calque.parentNode.removeChild(calque);
       if (J) poseDebout(J);
       AV.audio.sourdine(false);

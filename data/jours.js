@@ -26,6 +26,9 @@
 
    Les photos et vidéos vont dans le dossier media/.
    Vidéos : de préférence en .mp4 (H.264), pour que ça marche sur iPad.
+   Ou un lien YouTube (vidéo « non répertoriée », intégration autorisée) à la place du fichier :
+     fichiers: ["https://youtu.be/XXXXXXXXXXX"]   (marche pour le film du J1, le vlog du J20 et les récompenses vidéo)
+     ⚠ YouTube ne se lit pas en double-cliquant index.html (file://) : tester sur le site en ligne.
    ===================================================================== */
 
 window.CONFIG = {

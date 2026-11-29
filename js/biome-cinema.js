@@ -454,15 +454,15 @@ window.AV = window.AV || {};
       calque.style.cssText = 'position:fixed;z-index:1;pointer-events:none;background:#000;opacity:0;transition:opacity 1.2s;display:none;overflow:hidden;box-shadow:0 0 70px 14px rgba(210,225,255,.22)';
       // un lecteur par morceau, empilés : le suivant (au-dessus) n'apparaît qu'une fois lancé → pas d'écran noir entre deux
       fichiers.forEach(function (f, k) {
-        var v = document.createElement('video');
+        var v = AV.creerLecteur(f); // fichier .mp4 ou lien YouTube
         v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+        if (v.youtube) calque.style.pointerEvents = 'auto'; // on peut toucher le lecteur YouTube (lecture / son)
         v.preload = k < 2 ? 'auto' : 'metadata';
         v.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border-radius:0;object-fit:contain;display:block;background:#000;visibility:' + (k ? 'hidden' : 'visible');
         v.addEventListener('error', function () { if (k === iV) { videoKO = true; if (filmEnCours) sansVideo(); } });
         v.addEventListener('ended', function () { if (filmEnCours && k === iV) suivant(); });
         v.addEventListener('playing', function () { if (k === iV) { v.style.visibility = 'visible'; lecteurs.forEach(function (w, j) { if (j < k) w.style.visibility = 'hidden'; }); } });
-        v.src = f;
-        calque.appendChild(v); lecteurs.push(v);
+        calque.appendChild(v.el || v); lecteurs.push(v);
       });
       video = lecteurs[0];
       document.body.appendChild(calque);
@@ -510,7 +510,7 @@ window.AV = window.AV || {};
         besoinSon = false; video.muted = false;
         var p = video.play(); if (p && p.catch) p.catch(function () { });
         if (scen) scen.ctx.cinema(scen.cine = { pos: CAM_SEANCE.pos, cible: CAM_SEANCE.cible, vitesse: 1.2, texte: '🎬 Bonne séance ! · ✋ Quitter la séance', quitter: finFilm });
-      } else if (!deverrouille && !filmEnCours) {
+      } else if (!deverrouille && !filmEnCours && !video.youtube) {
         // iPad : on « débloque » chaque lecteur pendant un geste pour pouvoir les lancer avec le son ensuite
         deverrouille = true;
         lecteurs.forEach(function (v) {
@@ -550,7 +550,7 @@ window.AV = window.AV || {};
     m.nettoyer = function () {
       document.removeEventListener('touchend', geste, true);
       document.removeEventListener('click', geste, true);
-      lecteurs.forEach(function (v) { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) { } });
+      lecteurs.forEach(function (v) { try { v.pause(); v.removeAttribute('src'); v.load(); if (v.detruire) v.detruire(); } catch (e) { } });
       if (calque && calque.parentNode) calque.parentNode.removeChild(calque);
       if (btnGrand && btnGrand.parentNode) btnGrand.parentNode.removeChild(btnGrand);
       AV.audio.projecteur(false);

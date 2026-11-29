@@ -463,4 +463,80 @@ window.AV = window.AV || {};
     return g;
   };
 
+  // ---------- Vidéos YouTube (non répertoriées) ----------
+  // Dans jours.js, on peut mettre un lien YouTube à la place d'un .mp4 :
+  //   "https://youtu.be/XXXXXXXXXXX" ou "https://www.youtube.com/watch?v=XXXXXXXXXXX"
+  // AV.creerLecteur(f) renvoie une vraie <video> pour un fichier, ou un faux lecteur
+  // qui imite <video> (play/pause/muted/currentTime/événements) autour du lecteur YouTube.
+  AV.youtubeId = function (f) {
+    if (!f || typeof f !== 'string') return null;
+    var m = f.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/);
+    return m ? m[1] : null;
+  };
+  var ytAttente = null;
+  function chargerApiYT() {
+    if (window.YT && window.YT.Player) return Promise.resolve();
+    if (ytAttente) return ytAttente;
+    ytAttente = new Promise(function (ok, ko) {
+      var avant = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function () { if (avant) try { avant(); } catch (e) { } ok(); };
+      var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.async = true;
+      s.onerror = function () { ytAttente = null; ko(new Error('YouTube injoignable')); };
+      document.head.appendChild(s);
+    });
+    return ytAttente;
+  }
+  AV.creerLecteur = function (f) {
+    var id = AV.youtubeId(f);
+    if (!id) { var v = document.createElement('video'); v.src = f; return v; }
+    var el = document.createElement('div'), cible = document.createElement('div');
+    cible.style.cssText = 'width:100%;height:100%'; el.appendChild(cible);
+    var ecoute = { ended: [], playing: [], error: [] };
+    function emettre(t) { (ecoute[t] || []).forEach(function (fn) { try { fn({ type: t }); } catch (e) { } }); }
+    var lect = null, pret = false, enAttente = [], muet = false, etat = -1, attentePlay = null;
+    function quandPret(fn) { if (pret) fn(); else enAttente.push(fn); }
+    var L = {
+      youtube: true, el: el, style: el.style, src: f, preload: 'metadata', controls: true,
+      addEventListener: function (t, fn) { (ecoute[t] = ecoute[t] || []).push(fn); },
+      removeEventListener: function (t, fn) { var a = ecoute[t] || []; var i = a.indexOf(fn); if (i >= 0) a.splice(i, 1); },
+      setAttribute: function () { }, removeAttribute: function () { }, load: function () { },
+      get muted() { return muet; },
+      set muted(b) { muet = !!b; quandPret(function () { try { if (muet) lect.mute(); else { lect.unMute(); lect.setVolume(100); } } catch (e) { } }); },
+      get currentTime() { try { return lect && pret ? lect.getCurrentTime() : 0; } catch (e) { return 0; } },
+      set currentTime(t) { quandPret(function () { try { lect.seekTo(t || 0, true); if (etat !== 1) lect.pauseVideo(); } catch (e) { } }); },
+      get paused() { return etat !== 1; },
+      // play() : résolue quand la vidéo tourne vraiment ; sinon refus « NotAllowedError » au bout de 3 s
+      // (iPad : lecture avec le son refusée → l'appelant la relance en muet, ou on touche la vidéo)
+      play: function () {
+        return new Promise(function (ok, ko) {
+          if (attentePlay) attentePlay.ko({ name: 'AbortError' });
+          var fini = false, minuteur = setTimeout(function () { if (fini) return; fini = true; attentePlay = null; ko({ name: 'NotAllowedError' }); }, 3000);
+          attentePlay = { ok: function () { if (fini) return; fini = true; clearTimeout(minuteur); attentePlay = null; ok(); },
+                          ko: function (e) { if (fini) return; fini = true; clearTimeout(minuteur); attentePlay = null; ko(e); } };
+          quandPret(function () { try { if (muet) lect.mute(); else lect.unMute(); lect.playVideo(); } catch (e) { } });
+          if (etat === 1) attentePlay.ok();
+        });
+      },
+      pause: function () { quandPret(function () { try { lect.pauseVideo(); } catch (e) { } }); },
+      detruire: function () { try { if (lect) lect.destroy(); } catch (e) { } lect = null; pret = false; }
+    };
+    chargerApiYT().then(function () {
+      lect = new YT.Player(cible, {
+        width: '100%', height: '100%', videoId: id, host: 'https://www.youtube-nocookie.com',
+        playerVars: { playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, controls: 1, fs: 0, origin: location.origin && location.origin !== 'null' ? location.origin : undefined },
+        events: {
+          onReady: function () { pret = true; var a = enAttente; enAttente = []; a.forEach(function (fn) { fn(); }); },
+          onStateChange: function (e) {
+            etat = e.data;
+            if (e.data === 1) { if (attentePlay) attentePlay.ok(); emettre('playing'); }
+            else if (e.data === 0) emettre('ended');
+          },
+          onError: function () { if (attentePlay) attentePlay.ko({ name: 'Erreur' }); emettre('error'); }
+        }
+      });
+      var ifr = lect.getIframe && lect.getIframe(); if (ifr) { ifr.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen'); ifr.style.cssText = 'width:100%;height:100%;border:0;display:block'; }
+    }).catch(function () { emettre('error'); });
+    return L;
+  };
+
 })(window.AV);

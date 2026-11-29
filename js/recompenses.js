@@ -45,6 +45,12 @@ window.AV = window.AV || {};
   // ---------- Vidéo ----------
   function video(s, zone) {
     var f = (s.fichiers && s.fichiers[0]) || 'media/video.mp4';
+    var yt = AV.youtubeId(f);
+    if (yt) { // lien YouTube : lecteur intégré 16/9
+      var cadre = el('div'); cadre.style.cssText = 'position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden';
+      cadre.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + yt + '?playsinline=1&rel=0&modestbranding=1" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+      zone.appendChild(cadre); ajouter(zone, texte(s.texte)); return;
+    }
     var v = document.createElement('video');
     v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
     v.controls = true; v.preload = 'metadata'; v.src = f;
