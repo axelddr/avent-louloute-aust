@@ -33,6 +33,7 @@ window.AV = window.AV || {};
     lumieres:    { base: 57, gamme: [0, 4, 7, 11, 14, 16, 19, 21], tempo: 58, onde: 'sine', grelots: true },
     restinclieres: { base: 62, gamme: [0, 2, 4, 5, 7, 9, 11, 12, 14], tempo: 76, onde: 'triangle', grelots: true },
     anniv:       { base: 62, gamme: [0, 2, 4, 5, 7, 9, 12, 14, 16], tempo: 96, onde: 'triangle', grelots: true },
+    piscine:     { base: 57, gamme: [0, 2, 3, 5, 7, 8, 10, 12], tempo: 140, onde: 'sawtooth', trance: true }, // jour 24 : c'est Loïs qui mixe (AV.audio.trance)
     defaut:     { base: 60, gamme: [0, 2, 4, 7, 9, 12], tempo: 76, onde: 'triangle' }
   };
   var theme = themes.hub, prochain = 0, pas = 0, degre = 3;
@@ -69,7 +70,7 @@ window.AV = window.AV || {};
   }
 
   function planifier() {
-    if (!ctx || !musiqueOn) return;
+    if (!ctx || !musiqueOn || theme.trance) return;
     var dur = 60 / theme.tempo / 2;
     if (prochain < ctx.currentTime) prochain = ctx.currentTime + 0.05;
     while (prochain < ctx.currentTime + 0.25) {
@@ -140,7 +141,146 @@ window.AV = window.AV || {};
     }
   }
 
+  // ---------- Trance (jour 24 : le set de Loïs) ----------
+  // sections : intro (kick + basse), plein (+ arpège, pads hachés), montee (4 mesures : roulement + souffle qui monte),
+  // drop (tout à fond + mélodie), calme (pads seuls). Un changement de section prend effet à la mesure suivante.
+  var TR = { sec: null, syn: null, section: null, demande: null, pas: 0, prochain: 0, bpm: 140, debut: 0, mesure: 0, minuteur: null };
+  var ACC = [[57, 60, 64], [57, 60, 65], [55, 60, 64], [55, 59, 62]], BASSE = [45, 41, 48, 43]; // Lam, Fa, Do, Sol
+  var LEAD = [
+    [76, 0, 76, 74, 72, 0, 72, 74, 76, 0, 79, 0, 76, 0, 74, 0],
+    [72, 0, 72, 74, 76, 0, 77, 0, 76, 0, 74, 0, 72, 0, 69, 0],
+    [72, 0, 72, 74, 76, 0, 79, 0, 84, 0, 83, 0, 79, 0, 76, 0],
+    [74, 0, 74, 76, 79, 0, 79, 0, 83, 0, 81, 0, 79, 0, 74, 0]];
+  var PORTE = [1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0]; // le « trance gate » des pads
+  function trInit() {
+    if (TR.sec) return;
+    TR.sec = ctx.createGain(); TR.sec.gain.value = musiqueOn && !sourdineOn ? 0.22 : 0; TR.sec.connect(maitre); // batterie : sans écho
+    TR.filtre = ctx.createBiquadFilter(); TR.filtre.type = 'lowpass'; TR.filtre.frequency.value = 2600; TR.filtre.Q.value = 2;
+    TR.syn = ctx.createGain(); TR.syn.gain.value = 1; TR.filtre.connect(TR.syn); TR.syn.connect(busMusique); // synthés : avec l'écho (pointé à 140 bpm)
+  }
+  function trKick(t, v) {
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(170, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.11);
+    g.gain.setValueAtTime(1.5 * v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
+    o.connect(g); g.connect(TR.sec); o.start(t); o.stop(t + 0.4);
+  }
+  function trBruit(t, type, f, q, duree, v, dest) {
+    var s = ctx.createBufferSource(); s.buffer = bruit;
+    var fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+    var g = ctx.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+    s.connect(fl); fl.connect(g); g.connect(dest || TR.sec); s.start(t, Math.random() * 1.5); s.stop(t + duree + 0.02);
+  }
+  function trBasse(t, m, d, v) {
+    var o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    o.type = 'sawtooth'; o.frequency.value = freq(m);
+    f.type = 'lowpass'; f.frequency.setValueAtTime(1100, t); f.frequency.exponentialRampToValueAtTime(220, t + d); f.Q.value = 4;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.55 * v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(f); f.connect(g); g.connect(TR.sec); o.start(t); o.stop(t + d + 0.02);
+  }
+  function trSaw(t, notes, d, v, detune) { // supersaw : 2 dents de scie désaccordées par note
+    notes.forEach(function (m) {
+      [-1, 1].forEach(function (s) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sawtooth'; o.frequency.value = freq(m); o.detune.value = s * (detune || 11);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.008); g.gain.setValueAtTime(v, t + d * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+        o.connect(g); g.connect(TR.filtre); o.start(t); o.stop(t + d + 0.02);
+      });
+    });
+  }
+  function trMontee(t, duree) { // souffle qui monte + sirène pendant la montée
+    var s = ctx.createBufferSource(); s.buffer = bruit; s.loop = true;
+    var fl = ctx.createBiquadFilter(); fl.type = 'bandpass'; fl.Q.value = 1.4;
+    fl.frequency.setValueAtTime(300, t); fl.frequency.exponentialRampToValueAtTime(9000, t + duree);
+    var g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + duree); g.gain.linearRampToValueAtTime(0, t + duree + 0.05);
+    s.connect(fl); fl.connect(g); g.connect(TR.sec); s.start(t); s.stop(t + duree + 0.1);
+    var o = ctx.createOscillator(), g2 = ctx.createGain(); o.type = 'sawtooth';
+    o.frequency.setValueAtTime(freq(57), t); o.frequency.exponentialRampToValueAtTime(freq(81), t + duree);
+    g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(0.06, t + duree); g2.gain.linearRampToValueAtTime(0, t + duree + 0.05);
+    o.connect(g2); g2.connect(TR.filtre); o.start(t); o.stop(t + duree + 0.1);
+    TR.filtre.frequency.cancelScheduledValues(t); TR.filtre.frequency.setValueAtTime(500, t); TR.filtre.frequency.exponentialRampToValueAtTime(7000, t + duree);
+  }
+  function trBruitE(t, f, duree, v, type) { // petit bruit filtré sur le bus des effets
+    var s = ctx.createBufferSource(); s.buffer = bruit;
+    var fl = ctx.createBiquadFilter(); fl.type = type || 'bandpass'; fl.frequency.value = f; fl.Q.value = type ? 0.7 : 1.2;
+    var g = ctx.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+    s.connect(fl); fl.connect(g); g.connect(busEffets); s.start(t, Math.random() * 1.5); s.stop(t + duree + 0.02);
+  }
+  function trPlanifier() {
+    if (!ctx || !TR.section && !TR.demande) return;
+    var d = 60 / TR.bpm / 4;
+    if (TR.prochain < ctx.currentTime) TR.prochain = ctx.currentTime + 0.05;
+    while (TR.prochain < ctx.currentTime + 0.14) {
+      var t = TR.prochain, p = TR.pas % 16;
+      if (p === 0 && TR.demande) { // nouvelle section, toujours sur un début de mesure
+        TR.section = TR.demande === 'off' ? null : TR.demande; TR.demande = null; TR.debut = t; TR.mesure = 0;
+        TR.filtre.frequency.cancelScheduledValues(t);
+        TR.filtre.frequency.setValueAtTime(TR.section === 'drop' ? 9000 : TR.section === 'calme' ? 1400 : TR.section === 'intro' ? 1600 : 2600, t);
+        if (TR.section === 'montee') trMontee(t, 16 * 4 * d);
+        if (TR.section === 'drop') { trBruit(t, 'lowpass', 1200, 0.7, 1.8, 0.9); trKick(t, 1.2); } // le gros « boum » du drop
+      }
+      var S = TR.section;
+      if (S) {
+        var m = Math.floor(TR.mesure) % 4, acc = ACC[m], fort = S === 'drop';
+        var batt = S === 'intro' || S === 'plein' || S === 'drop';
+        if (batt) {
+          if (p % 4 === 0) trKick(t, 1);
+          if (p % 4 === 2) trBruit(t, 'highpass', 7000, 0.7, 0.16, 0.22); // charleston ouvert
+          else trBruit(t, 'highpass', 9000, 0.7, 0.03, 0.09);
+          if (S !== 'intro' && (p === 4 || p === 12)) { trBruit(t, 'bandpass', 1500, 1.2, 0.16, 0.5); trBruit(t + 0.012, 'bandpass', 1300, 1, 0.12, 0.35); }
+          // basse : contretemps (intro), roulante (plein, drop)
+          if (S === 'intro') { if (p % 4 === 2) trBasse(t, BASSE[m], d * 1.8, 1); }
+          else if (p % 4 !== 0) trBasse(t, BASSE[m] + (p % 4 === 3 ? 12 : 0), d * 0.9, 0.85);
+        }
+        if (S === 'montee') { // roulement de caisse claire qui accélère
+          var bar = Math.floor(TR.mesure), pasR = bar < 2 ? 4 : bar < 3 ? 2 : 1;
+          if (p % pasR === 0) trBruit(t, 'bandpass', 1800 + bar * 300, 1, 0.1, 0.12 + bar * 0.07 + p * 0.005);
+          if (p % 4 === 0 && bar < 2) trKick(t, 0.5);
+          if (p === 0) trSaw(t, acc, d * 16, 0.04, 14);
+        }
+        if (S === 'plein' || S === 'drop') {
+          if (PORTE[p]) trSaw(t, acc, d * 0.9, fort ? 0.05 : 0.035, fort ? 16 : 10);
+          var arp = [acc[0] + 12, acc[1] + 12, acc[2] + 12, acc[1] + 12][p % 4] + (p >= 8 ? 12 : 0);
+          if (!fort) trSaw(t, [arp], d * 0.8, 0.03, 4);
+          else if (LEAD[m][p]) trSaw(t, [LEAD[m][p]], d * (LEAD[m][(p + 1) % 16] ? 0.95 : 1.9), 0.06, 18);
+        }
+        if (S === 'calme' && p === 0) trSaw(t, acc.map(function (n) { return n - 12; }).concat([acc[0] + 12]), d * 16, 0.03, 20);
+        if (S === 'calme' && p % 2 === 0 && Math.random() < 0.5) note(acc[(p / 2) % 3] + 24, t, 0.6, 0.035, 'sine', busMusique);
+      }
+      TR.pas++; if (TR.pas % 16 === 0) TR.mesure++;
+      TR.prochain += d;
+    }
+  }
+
   AV.audio = {
+    // le set de trance : section 'intro' | 'plein' | 'montee' | 'drop' | 'calme' | 'off' (prend effet à la mesure suivante)
+    trance: function (section) {
+      if (!ctx) return null;
+      trInit();
+      if (!TR.minuteur) TR.minuteur = setInterval(trPlanifier, 25);
+      if (!TR.section && section !== 'off') { TR.pas = 0; TR.prochain = ctx.currentTime + 0.08; } // démarrage immédiat
+      TR.demande = section;
+      var d = 60 / TR.bpm / 4, reste = (16 - TR.pas % 16) % 16;
+      return TR.section ? TR.prochain + reste * d : TR.prochain; // l'heure (ctx) où la section commencera
+    },
+    // horloge de la musique pour les jeux de rythme : temps entendu (latence déduite), début de la section, durée d'un temps
+    tranceTemps: function () {
+      if (!ctx) return null;
+      var lat = (ctx.outputLatency || 0) + (ctx.baseLatency || 0);
+      return { t: ctx.currentTime - lat, debut: TR.debut, noire: 60 / TR.bpm, section: TR.section, demande: TR.demande, etat: ctx.state };
+    },
+    // shaker de cocktail, versement, feu d'artifice
+    shaker: function () { if (!ctx) return; var t = ctx.currentTime; trBruitE(t, 5200, 0.06, 0.35); trBruitE(t + 0.07, 4300, 0.05, 0.25); },
+    verser: function () {
+      if (!ctx) return; var t = ctx.currentTime;
+      for (var i = 0; i < 7; i++) { var o = ctx.createOscillator(), g = ctx.createGain(), d = t + i * 0.06; o.type = 'sine'; o.frequency.setValueAtTime(500 + i * 60 + Math.random() * 80, d); o.frequency.exponentialRampToValueAtTime(900 + i * 70, d + 0.05); g.gain.setValueAtTime(0.0001, d); g.gain.linearRampToValueAtTime(0.05, d + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, d + 0.06); o.connect(g); g.connect(busEffets); o.start(d); o.stop(d + 0.08); }
+    },
+    feuArtifice: function (vol) {
+      if (!ctx) return; var t = ctx.currentTime, v = vol == null ? 1 : vol;
+      var o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(2400, t + 0.7);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.025 * v, t + 0.1); g.gain.linearRampToValueAtTime(0, t + 0.72); o.connect(g); g.connect(busEffets); o.start(t); o.stop(t + 0.75);
+      trBruitE(t + 0.75, 500, 0.9, 0.7 * v, 'lowpass');
+      for (var i = 0; i < 10; i++) trBruitE(t + 0.95 + Math.random() * 0.6, 3000 + Math.random() * 3000, 0.03, 0.12 * v);
+    },
     init: init,
     themes: themes,
     musiqueActive: function () { return musiqueOn; },
@@ -148,12 +288,14 @@ window.AV = window.AV || {};
       musiqueOn = !musiqueOn;
       try { localStorage.setItem('av_musique', musiqueOn ? '1' : '0'); } catch (e) { }
       if (ctx) busMusique.gain.setTargetAtTime(musiqueOn && !sourdineOn ? 0.22 : 0, ctx.currentTime, 0.2);
+      if (TR.sec) TR.sec.gain.setTargetAtTime(musiqueOn && !sourdineOn ? 0.22 : 0, ctx.currentTime, 0.2);
       return musiqueOn;
     },
     // coupe la musique (pendant un film par exemple)
     sourdine: function (on) {
       sourdineOn = !!on;
       if (ctx) busMusique.gain.setTargetAtTime(musiqueOn && !sourdineOn ? 0.22 : 0, ctx.currentTime, 0.4);
+      if (TR.sec) TR.sec.gain.setTargetAtTime(musiqueOn && !sourdineOn ? 0.22 : 0, ctx.currentTime, 0.4);
     },
     // miaulement : apeuré (« MRRAOUUU ! ») ou doux (« miaou ? », pour les indices)
     miaou: function (vol, doux) {

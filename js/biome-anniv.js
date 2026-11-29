@@ -129,7 +129,7 @@ window.AV = window.AV || {};
       var lm = o.lunettes === true ? '#1d1c22' : o.lunettes;
       [-1, 1].forEach(function (s) {
         var c = ml(new THREE.TorusGeometry(0.042, 0.007, 6, 16), lm); c.position.set(s * 0.068, 0.012, r + 0.022); c.scale.y = 0.82; g.add(c);
-        var v = new THREE.Mesh(new THREE.CircleGeometry(0.04, 14), new THREE.MeshBasicMaterial({ color: '#cfe4f0', transparent: true, opacity: 0.18, depthWrite: false })); v.position.set(s * 0.068, 0.012, r + 0.024); v.scale.y = 0.82; g.add(v);
+        var v = new THREE.Mesh(new THREE.CircleGeometry(0.04, 14), new THREE.MeshBasicMaterial({ color: o.soleil ? '#1a1a22' : '#cfe4f0', transparent: true, opacity: o.soleil ? 0.9 : 0.18, depthWrite: false })); v.position.set(s * 0.068, 0.012, r + 0.024); v.scale.y = 0.82; g.add(v);
         var bt = ml(new THREE.BoxGeometry(0.008, 0.008, 0.2), lm); bt.position.set(s * 0.112, 0.02, r - 0.08); g.add(bt);
       });
       var pt = ml(new THREE.BoxGeometry(0.03, 0.008, 0.008), lm); pt.position.set(0, 0.022, r + 0.024); g.add(pt);
@@ -153,7 +153,9 @@ window.AV = window.AV || {};
     var peau = o.peau || '#efc6a0', jambes = [], bras = [], femme = o.genre === 'f';
     [-1, 1].forEach(function (c) {
       var j = new THREE.Group(); j.position.set(c * 0.1, 0.8, 0); g.add(j);
-      if (o.jupe) j.add(bm(0.13, 0.8, 0.14, o.collants || peau, 0, -0.4, 0)); else j.add(bm(0.15, 0.8, 0.17, o.bas || '#3b4150', 0, -0.4, 0));
+      if (o.jupe) j.add(bm(0.13, 0.8, 0.14, o.collants || peau, 0, -0.4, 0));
+      else if (o.short) { j.add(bm(0.16, 0.34, 0.18, o.bas || '#3b4150', 0, -0.17, 0)); j.add(bm(0.12, 0.48, 0.13, peau, 0, -0.56, 0)); }
+      else j.add(bm(0.15, 0.8, 0.17, o.bas || '#3b4150', 0, -0.4, 0));
       j.add(bm(0.16, 0.1, 0.27, o.chaussures || '#2a2a30', 0, -0.79, 0.05));
       jambes.push(j);
     });
@@ -176,6 +178,7 @@ window.AV = window.AV || {};
   }
 
   AV.biomes = AV.biomes || {};
+  AV.gens = { membre: membre, tete: tete }; // réutilisés par d'autres décors (jour 24)
   AV.biomes.anniv = function (cfg) {
     var rng = AV.rng(2323 + cfg.jour);
     var nomLui = cfg.copain || 'Axel', nomElle = cfg.copine || 'Océane', fete = cfg.fete || 'Loïs';

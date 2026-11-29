@@ -243,7 +243,7 @@ window.JOURS = [
   //            jupe (true), tient (telephone, verre, biere, assiettes, bouteille, torchon), taille (ex. 0.95)
   { jour: 23, titre: "Les 20 ans de Loïs", sousTitre: "Toute la famille est là… qui est qui ? 🎂", biome: "anniv", copain: "Axel", copine: "Océane", fete: "Loïs",
     famille: [
-      { nom: "Loïs", place: "gateau", genre: "f", age: "jeune", cheveux: "#6b4a32", coiffure: "long", lunettes: true, haut: "#f4f1ec", bas: "#2b3a5a",
+      { nom: "Loïs", place: "gateau", genre: "f", age: "jeune", cheveux: "#e2c48a", coiffure: "long", lunettes: true, haut: "#f4f1ec", bas: "#2b3a5a",
         indices: ["C'est MA soirée ! 🎂 Vingt bougies… ne les compte pas, s'il te plaît 🙈", "Je suis la petite sœur d'Axel… enfin, plus si petite : 20 ans aujourd'hui !"],
         axel: "ma sœur, c'est celle assise devant le gâteau 😏", bravo: "Bien joué ! Et merci d'être venue fêter mes 20 ans ❤" },
       { nom: "Karine", hote: true, place: "debout-table", genre: "f", cheveux: "#d8b878", coiffure: "mi_long", lunettes: true, haut: "#c9ccd2", bas: "#1d1c22", tient: "assiettes",
@@ -278,7 +278,46 @@ window.JOURS = [
         axel: "mamie Lysiane, c'est la maman des jumelles… et la femme de papi Michel", bravo: "Bravo ma chérie ! 😘" }
     ],
     surprise: { type: "mot", texte: "Écris ici ton petit mot du jour 23 🎂", signature: "— Moi ❤" } },
-  { jour: 24, titre: "Joyeux Noël ❤", biome: "foret_neige", animal: "pingouin", cachette: "auto",
-    ambiance: { ciel: "nuit" },
+  // Jour 24 : la soirée piscine chez les parents d'Axel (pool house, piscine, d'après media/J24). Loïs mixe de la trance.
+  // Les copains commandent des cocktails (✋ pour prendre la commande), on les prépare au bar à cocktails, on les leur apporte.
+  // Puis Axel trinque avec Océane, Loïs lui confie les platines : taper sur le temps pendant la montée → DROP → tout le monde à l'eau.
+  // Fin : assis au bord de la terrasse avec Axel, feu d'artifice, « Joyeux Noël » → surprise.
+  // Pour chaque copain :
+  //   place : platines (la DJ), piste-1, piste-2, piste-3 (ils dansent devant le bar), bar, bord-piscine, bord-piscine-2 (pieds dans l'eau),
+  //           bouee (sur la bouée flamant dans la piscine), palmier, transat, transat-2, daybed, daybed-2, parasol
+  //   cocktail (facultatif) : spritz, mojito, pina, sexbeach, tequila, cosmo → il lève la main et commande ; commande = sa phrase, merci = sa réponse
+  //   bavard : ce qu'il raconte quand on lui parle · resteAuSec: true = il ne plonge pas au moment du drop
+  //   apparence : genre "f"/"m", cheveux (couleur), coiffure (court, ras, degarni, court_f, carre, mi_long, long, boucles, chignon),
+  //               barbe (true / couleur), lunettes (true), soleil (true = lunettes de soleil), haut, bas, short (true), torseNu (true), jupe (true)
+  { jour: 24, titre: "La soirée piscine", sousTitre: "Loïs aux platines, cocktails au bord de l'eau 🍹🎧", biome: "piscine", copain: "Axel", copine: "Océane",
+    tenue: "maillot",
+    amis: [
+      { nom: "Loïs", role: "dj", place: "platines", genre: "f", age: "jeune", cheveux: "#e2c48a", coiffure: "long", haut: "#1d1c22", bas: "#1d1c22", short: true,
+        bavard: ["Tu entends cette montée ?! 🎧", "Je garde le meilleur pour la fin 😎", "Ça te plaît ? C'est de la trance, la meilleure musique du monde 🔊"],
+        appel: "Océane !! Viens derrière les platines, c'est TOI qui lances le drop ! 🎧🔥" },
+      { nom: "Brice", place: "piste-1", genre: "m", cheveux: "#2a1f18", coiffure: "court", barbe: "#2a1f18", haut: "#1d1c22", bas: "#c9b79a", short: true,
+        bavard: ["Les mains en l'air !! 🙌", "Loïs, elle envoie ce soir 🔥", "Tu as vu Claudia ? Elle squatte le daybed depuis une heure 😂"] },
+      { nom: "Claudia", place: "daybed", genre: "f", cheveux: "#3a2418", coiffure: "long", haut: "#e7d3b8", bas: "#e7d3b8", jupe: true, cocktail: "spritz",
+        commande: "Coucou ! Tu me ferais un Spritz ? Je ne bouge plus de ce daybed 😌", merci: "Parfait, bien frais ! Tu es un ange 🧡",
+        bavard: ["Ce daybed, c'est le paradis ☁️", "Brice danse depuis le début, il ne s'arrête jamais 😂"] },
+      { nom: "Arthur", place: "bord-piscine", genre: "m", cheveux: "#6b4a32", coiffure: "court", torseNu: true, bas: "#3a6aa8", short: true, cocktail: "sexbeach",
+        commande: "Un Sex on the beach, s'il te plaît ! Les pieds dans l'eau, c'est le combo parfait 😎", merci: "Incroyable ! Tu peux ouvrir ton bar 🍑",
+        bavard: ["L'eau est parfaite ce soir 🌊", "Santé ! 🥂"] },
+      { nom: "Hugo", place: "bouee", genre: "m", cheveux: "#c9a46a", coiffure: "court", torseNu: true, bas: "#c0392b", short: true, cocktail: "pina",
+        commande: "Ohé ! Une Piña colada pour le capitaine du flamant rose 🦩 Je viens te la chercher au bord !", merci: "Une Piña colada sur un flamant… la grande classe 🍍🦩",
+        bavard: ["Mon flamant et moi, on ne sort plus de l'eau 🦩", "Tu veux faire un tour de bouée ? 😄"] },
+      { nom: "Romain", place: "palmier", genre: "m", cheveux: "#1d1a18", coiffure: "court", soleil: true, lunettes: true, haut: "#f4f1ec", bas: "#2b2d33", cocktail: "mojito",
+        commande: "Salut ! Tu me ferais un Mojito ? Avec beaucoup de menthe 🌿", merci: "Il est parfait ! Bien frais, plein de menthe 😍",
+        bavard: ["Les lunettes de soleil la nuit, c'est un style 😎", "Ce palmier, c'est mon spot"] },
+      { nom: "Aymeric", place: "bar", genre: "m", cheveux: "#4a3a2a", coiffure: "court", haut: "#3a8a7a", bas: "#e9e4dc", short: true,
+        bavard: ["Je surveille la régie 🎛️", "Loïs, encore celle-là !! 🔁", "Il paraît que c'est toi qui fais les cocktails ce soir 😏"] },
+      { nom: "Louis", place: "transat", genre: "m", cheveux: "#7a5a3a", coiffure: "court", soleil: true, lunettes: true, torseNu: true, bas: "#2f4a6b", short: true, resteAuSec: true,
+        bavard: ["Je bronze au clair de lune 🌙", "Réveille-moi pour le drop 😴", "Quelle vue, hein ?"] }
+    ],
+    // le cocktail d'Axel (Le Louloute) : sa phrase quand ils trinquent
+    toast: "Le « Louloute » : prosecco, pêche et grenadine… pétillant et doux, comme toi 😘 Santé !",
+    // les répliques d'Axel au bord de la terrasse (la dernière = le cœur dans le ciel) et le texte dans le ciel
+    final: ["Regarde… le ciel est rien qu'à nous ce soir ✨", "24 jours, 24 souvenirs… et chacun de ces moments avec toi vaut de l'or ❤", "Le plus beau, c'est que ce n'est que le début 🥰", "Joyeux Noël, ma Louloute 🎄❤"],
+    texteCiel: "Joyeux Noël ❤",
     surprise: { type: "mot", texte: "Joyeux Noël mon amour.\nMerci pour ces 24 souvenirs… et pour tous ceux qui arrivent.", signature: "— Moi ❤" } }
 ];
