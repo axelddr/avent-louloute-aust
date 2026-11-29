@@ -33,6 +33,7 @@
 
 window.CONFIG = {
   annee: 2026,
+  test: true,           // ⚠ MODE TEST : tous les jours sont ouverts. Remettre à false avant le 1er décembre !
   titre: "Louloute's Advent Calendar",
   sousTitre: "Un calendrier de l'Avent rien que pour toi",
   indiceApres: 120,      // secondes avant les premiers indices (étincelles + son)
@@ -43,197 +44,66 @@ window.JOURS = [
   // Jour 1 : la salle de cinéma. Charlie se cache dans la cabine de projection ;
   // quand on toque à la vitre, il a peur, appuie sur le bouton… et le film démarre sur le grand écran.
   // → mets ta vidéo dans media/jour01.mp4 (le « texte » s'affiche à la fin du film, laisse "" pour rien).
-  { jour: 1, titre: "Notre séance de cinéma", sousTitre: "Charlie le chat s'est caché quelque part dans la salle…",
+  { jour: 1, graine: 1, titre: "Notre séance de cinéma", sousTitre: "Charlie le chat s'est caché quelque part dans la salle…",
     biome: "cinema", enseigne: "Pathé", animal: "chat", nom: "Charlie", cachette: "auto",
     // photo affichée quand on va dire bonjour au couple assis au milieu de la salle
-    photoCouple: { fichiers: ["media/j1/207064ed-a902-49e8-ba10-5decbde2ed3e.jpg", "media/j1/fcb4d391-1e23-4659-a431-c22f91ed13ae.jpg"], titre: "Nous deux ❤", texte: "Attention, BeReal ! 📸❤" },
+    photoCouple: { fichiers: ["media/cinema/207064ed-a902-49e8-ba10-5decbde2ed3e.jpg", "media/cinema/fcb4d391-1e23-4659-a431-c22f91ed13ae.jpg"], titre: "Nous deux ❤", texte: "Attention, BeReal ! 📸❤" },
     surprise: { type: "video", fichiers: ["https://youtu.be/XfBxCUt_0cU"], texte: "Merci pour toutes ces séances à tes côtés ❤", signature: "— Moi" } },
 
-  // Jour 2 : balade en Camargue. Edith la calopsite se cache au milieu des flamants roses ;
-  // ils sont trop serrés pour passer… il faut attendre qu'ils s'envolent et courir la chercher.
-  // Elle tend alors un cadeau (texte ci-dessous, + une image optionnelle dans fichiers).
-  { jour: 2, titre: "Balade en Camargue", sousTitre: "Edith s'est cachée parmi les flamants roses…",
-    biome: "camargue", animal: "calopsite", nom: "Edith", cachette: "auto",
-    surprise: { type: "cadeau", texte: "Je suis allé en Camargue et c'était pas si pire que ce que le vieux ronchon nous disait… Bon, il avait peut-être raison pour les moustiques 🦟 En revanche, j'y ai retrouvé l'amour de ma vie au milieu de cotons-tiges roses volants, et c'était une trop belle journée ! ❤", fichiers: [] } },
-
-  // Jour 3 : le rooftop de l'Arbre Blanc à Montpellier, au coucher du soleil.
-  // La loutre est barmaid derrière le comptoir : elle sert un verre de blanc… et la surprise ci-dessous.
-  { jour: 3, titre: "Rooftop de l'Arbre Blanc", sousTitre: "Coucher de soleil sur Montpellier… mais qui tient le bar ?",
-    biome: "rooftop", animal: "loutre", cachette: "auto",
-    surprise: { type: "cadeau", texte: "Toi, moi, un coucher de soleil et le début d'une relation fantastique… Je t'aime ❤\nAu fait, t'étais si belle dans ta robe à pois 😍",
-      fichiers: ["media/JOUR3/1b144f04-78db-43e5-9c11-3154d2cfd763.jpg", "media/JOUR3/3e8ad604-1b33-45d9-ab20-6c68c5ae2581.jpg", "media/JOUR3/4dc7966f-29a7-4578-b799-824345622de1.jpg"] } },
-
-  // Jour 4 : nuit étoilée au lac du Crès, vue à la première personne (allongée sur la serviette, lui à côté).
-  // Il faut repérer « objectif » étoiles filantes en appuyant sur ✋ quand on en voit une ; ensuite il offre un cadeau.
-  // copain : le prénom affiché quand il parle (sinon « Lui »).
-  { jour: 4, titre: "Nuit étoilée au lac du Crès", sousTitre: "Allongée près de lui… repère 5 étoiles filantes 🌠",
-    biome: "lac_nuit", objectif: 5, copain: "Axel", copine: "Océane",
-    surprise: { type: "cadeau", texte: "De toutes les étoiles qu'on admire, tu es celle que je préfère. Merci de faire briller ma vie depuis des mois, je t'aime… ✨❤", fichiers: [] } },
-
-  // Jour 5 : l'éclipse totale de l'été, promenade du Peyrou. Pas de lunettes ! Il faut se faufiler dans la foule
-  // et demander aux gens ; le vieux monsieur à la canne prête sa paire → cinématique (lunettes, croissant, totalité).
-  // surprise : tant que « fichiers » est vide, la cinématique de l'éclipse suffit (pas de fenêtre).
-  // Ajoute tes photos (type "photo", plusieurs fichiers possibles) ou ta vidéo (type "video") pour qu'elles s'ouvrent pendant la totalité.
-  { jour: 5, titre: "L'éclipse au Peyrou", sousTitre: "Pas de lunettes… et l'éclipse commence ! 😱",
-    biome: "peyrou", copain: "Axel", copine: "Océane",
-    surprise: { type: "photo", texte: "Notre éclipse ❤",
-      fichiers: ["media/J5/0a2f97ba-ba5e-40b9-9da2-e8420572357e.jpg", "media/J5/f698fbd2-72f4-4e32-87f1-7c1450b15562.jpg",
-                 "media/J5/5a372713-bb9d-42fc-8519-3b3caf9d521b.jpg", "media/J5/71839967-8494-4f48-acba-7bcdd111b740.jpg"] } },
-
-  // Jour 6 : descente de trail à fond ! ← → pour se décaler, ⤒ (ou ✋) pour sauter.
-  // Un obstacle percuté = les clés tombent : il faut passer dessus pour les ramasser, sinon retour à la dernière balise.
-  // Il attend sous l'arche d'arrivée ; la surprise s'ouvre à l'arrivée.
-  { jour: 6, titre: "Descente de trail", sousTitre: "À fond dans la descente… sans perdre les clés ! 🔑",
-    biome: "trail", copain: "Axel", copine: "Océane",
-    surprise: { type: "cadeau", texte: "Merci de chercher à partager mes passions, je suis si heureux… ❤🏃", fichiers: [] } },
-
-  // Jour 7 : le practice du Golf du Pic Saint-Loup (Saint-Gély-du-Fesc).
+  // Jour 2 : le practice du Golf du Pic Saint-Loup (Saint-Gély-du-Fesc).
   // ← → pour viser, puis ✋ trois fois : démarrer la jauge, choisir la puissance (repères colorés = distance de chaque cible),
   // arrêter l'aiguille dans le vert. Il faut faire atterrir une balle sur les 3 greens (50, 90 et 135 m).
   // Ensuite il vient lui faire un gros câlin… et le petit mot ci-dessous s'ouvre.
-  { jour: 7, titre: "Le practice du Pic Saint-Loup", sousTitre: "Trois cibles à toucher… ⛳",
+  { jour: 2, graine: 7, titre: "Le practice du Pic Saint-Loup", sousTitre: "Trois cibles à toucher… ⛳",
     biome: "golf", copain: "Axel", copine: "Océane",
-    surprise: { type: "mot", texte: "Écris ici le petit mot qu'il te glisse pour le jour 8 💌", signature: "— Moi ❤" } },
+    surprise: { type: "mot", texte: "Écris ici le petit mot qu'il te glisse 💌", signature: "— Moi ❤" } },
 
-  // Jour 8 : lever de soleil depuis les ruines du château de Viviourès (falaise de l'Hortus), face au Pic Saint-Loup.
-  // Elle fait décoller son drone et doit prendre 3 photos : vous deux, le lever de soleil, une chèvre (cachées sur le Pic).
-  // Commandes : joystick (ZQSD) = avancer / tourner · glisser à droite (souris) = caméra · ⬆ ⬇ (Espace / C) = altitude · 📸 (E) = photo.
-  // surprise : l'album des 3 photos prises par le drone s'ouvre à la fin ; les fichiers ajoutés ici s'affichent à la suite.
-  { jour: 8, titre: "Lever de soleil à Viviourès", sousTitre: "L'aube sur le Pic Saint-Loup… et un drone 🚁",
-    biome: "hortus", copain: "Axel", copine: "Océane",
-    surprise: { type: "photo", texte: "C'était un moment magique, on l'aura fait au bon moment, ce lever de soleil ! Merci pour tout, mon cœur ❤🌄",
-      fichiers: ["media/J8/68a024f0-1e2b-4645-97cb-6a3826ceb1a7.jpg", "media/J8/9d67a9fd-b766-4fc0-8c71-0c9e4ebb9c4a.jpg",
-                 "media/J8/9a91dc76-fed2-4cd7-ad08-a2fd8009bee2.jpg", "media/J8/24d2dc3c-0a20-4357-931a-aac01938f0a3.jpg",
-                 "media/J8/e5a82c24-ad9d-444b-b82c-895e480f8ba4.jpg", "media/J8/0a0e3605-f292-4928-b63d-0a48aa1d8910.jpg"] } },
-  // Jour 9 : balade en paddle au lac du Crès avec lui ; trouver les 5 canards cachés autour de l'île (ils te suivent en file indienne).
-  // Commandes : joystick (ZQSD) = pagayer / tourner · glisser à droite (souris) = caméra · ✋ (E) près d'un canard · ⤒ (Espace) = l'éclabousser.
-  // surprise : remplace par une photo ("photo" + fichiers) ou un mot.
-  { jour: 9, titre: "Paddle au lac du Crès", sousTitre: "Coin coin ! 🦆", biome: "paddle", copain: "Axel", copine: "Océane",
-    surprise: { type: "mot", texte: "Je repense tous les jours à notre été si doux. Me dire que je vais pouvoir vivre ça toute ma vie avec toi fait de moi l'homme le plus gâté du monde, je t'aime… ❤", signature: "— Moi ❤" } },
-  // Jour 10 : notre appartement (modélisé d'après media/appartement jour 10.png). 2 souvenirs à débloquer :
-  //   🧩 s'asseoir sur le tabouret de la cuisine → puzzle de la photo · 📖 le livre sur la table basse → le livre à feuilleter
-  // (la recette et le film sont pour le jour 20 : si on essaie, Axel a « de meilleures idées »)
-  // missions possibles : "recette", "puzzle", "livre", "vlog" (on peut les répartir comme on veut entre les jours "appart")
-  // Commandes : joystick (ZQSD) = marcher · glisser = caméra · ✋ (E) = action.
-  { jour: 10, titre: "Chez nous", sousTitre: "Notre petit nid 🏠", biome: "appart", copain: "Axel",
-    missions: ["puzzle", "livre"],
-    // la photo du puzzle et le nombre de pièces (la grille s'adapte au format de la photo)
-    puzzle: { fichiers: ["media/J10/9689eb49-731a-4217-8686-1ea9ae4cdbd2.jpg"], pieces: 50, texte: "" },
-    // le livre scanné : mets les pages dans media/livre/ (page01.jpg, page02.jpg, …) et indique leur nombre
-    // (la page 1 = la couverture) — ou donne la liste exacte dans pages: ["media/livre/xxx.jpg", ...]
-    livre: { titre: "Notre livre 📖", dossier: "media/livre/", nombre: 0, extension: ".jpg", texte: "" } },
-  // Jour 20 : soirée à la maison. 2 souvenirs : 👨‍🍳 parler à Axel qui cuisine → la recette ·
-  //   🎬 s'allonger sur le canapé → il s'assoit à côté, le vlog passe à la télé
-  // (le livre et le puzzle sont pour le jour 10 : Axel a « de meilleures idées »)
-  { jour: 20, titre: "Soirée à la maison", sousTitre: "Le chef cuisine, et après… film 🎬", biome: "appart", copain: "Axel",
-    missions: ["recette", "vlog"],
-    // la recette du chef : ingrédients à cocher (l'émoji au début sert d'icône), étapes une par une
-    // (une étape = un texte, ou { emoji, texte }), puis le four animé et la phrase de fin
-    recette: {
-      titre: "Filet mignon en croûte au fromage",
-      personnes: "2 amoureux", temps: "15 min + 40 min de four",
-      ingredients: ["🥩 1 filet mignon de porc", "🥐 1 pâte feuilletée", "🟡 De la moutarde", "🌿 Des herbes de Provence",
-                    "🧀 Du fromage à croque-monsieur", "🐮 Des Vache qui rit", "🥚 1 jaune d'œuf"],
-      etapes: [
-        { emoji: "🥐", texte: "Badigeonner la pâte feuilletée de moutarde." },
-        { emoji: "🥩", texte: "Badigeonner le filet mignon de moutarde et d'herbes de Provence." },
-        { emoji: "🧀", texte: "Placer généreusement du fromage à croque-monsieur sur la pâte feuilletée." },
-        { emoji: "🐮", texte: "Ajouter des bouts de Vache qui rit sur la pâte." },
-        { emoji: "🌯", texte: "Déposer le filet mignon et l'emballer entièrement dans la pâte." },
-        { emoji: "🥚", texte: "Badigeonner d'un jaune d'œuf." }
-      ],
-      four: { minutes: 40, temperature: "180 °C" },   // dernière étape : on enfourne (minuteur accéléré)
-      fin: "Déguster chaud !",
-      mot: "",                         // petit mot sous « Déguster chaud ! », ex. "Avec tout mon amour ❤"
-      fichiers: []                     // une photo du plat (facultatif), ex. ["media/J20/plat.jpg"]
-    },
-    // le vlog des Dolomites (.mp4 H.264)
-    vlog: { fichiers: ["media/jour10-dolomites.mp4"] } },
-  // Jour 11 : le réveil dans notre appart. Elle somnole, il part au boulot avec un bisou sur le front,
-  // 5 secondes de rêve, puis elle se lève et trouve un post-it sur le bar de la cuisine.
-  // (✋ / E pendant l'intro = la passer)
-  { jour: 11, titre: "Bonjour mon cœur", biome: "appart", scenario: "reveil", copain: "Axel", copine: "Océane",
-    // le mot du post-it (retours à la ligne avec \n)
-    surprise: { type: "postit", texte: "Passe une bonne journée, raconte-moi ce que tu fais !\nJ'ai hâte de te retrouver, je t'aime ❤", signature: "— Moi ❤" } },
-  // Jour 12 : parapente depuis le sommet du Puy de Dôme. La surprise : lui, qui a le vertige, a réservé un biplace… et c'est toi qui pilotes !
-  // 1) ✋ gonfle la voile, ← → pour la garder droite · 2) course d'élan : tape ✋ très vite (il prend peur à mi-pente !)
-  // 3) vol : ← → tourner · ↑ accélérer · ↓ freiner · ⬇ maintenu (C / Espace) = les oreilles pour descendre · 🪂 ✋ (E) = arrondi près du sol
-  // Objectif : se poser dans le cercle 🎯 en bas (il s'agrandit après chaque essai raté). Ensuite il embrasse la terre ferme… câlin… surprise.
-  { jour: 12, titre: "Envol du Puy de Dôme", sousTitre: "Il a le vertige… et il t'a réservé un vol en parapente ! 🪂",
-    biome: "puy_dome", copain: "Axel", copine: "Océane",
-    surprise: { type: "mot", texte: "Au 7ᵉ ciel avec toi ❤🪂", signature: "— Moi ❤" } },
-  // Jour 13 : le chalet de Camprieu. Lui sirote un verre sur la terrasse ; en bas du jardin, une slackline entre deux hêtres.
-  // ✋ près du hêtre de gauche pour monter · ← → pour se rattraper (pousse du côté où tu penches) · ↑ avancer · ↓ reculer · ✋ sauter de la ligne.
-  // Chaque chute calme un peu la ligne ; après 3 chutes, il descend te tenir la main. Au bout : câlin… et la surprise.
-  { jour: 13, titre: "La slackline du chalet", sousTitre: "Camprieu, au pied de l'Aigoual… on joue les funambules ? 🤸",
-    biome: "chalet", copain: "Axel", copine: "Océane",
-    surprise: { type: "mot", texte: "Écris ici ton petit mot du jour 13 🏔️", signature: "— Moi ❤" } },
-  // Jour 14 : pique-nique sur la plage au coucher du soleil. ✋ près du plaid pour déballer, puis 3 épreuves :
-  // les mouettes (cours vers elles + ✋), les moustiques (✋ près de l'essaim), puis les deux. 3 vols ou 3 piqûres = on recommence.
-  // À la fin, Edith arrive de la mer en volant avec un petit mot dans le bec : c'est ce mot qui s'affiche ci-dessous.
-  { jour: 14, titre: "Pique-nique au coucher du soleil", sousTitre: "Un plaid, du rosé, la mer… et des mouettes bien gourmandes 🌅",
-    biome: "plage_soir", copain: "Axel", copine: "Océane",
-    // L'enveloppe d'Edith contient un coloriage magique (peinture par numéros) fabriqué à partir de la photo :
-    // couleurs = nombre de couleurs (16) · detail = finesse (1 normal, 0.6 = zones plus grosses, 1.5 = plus de petites zones) · bouton 🖨️ = feuille A4
-    surprise: { type: "coloriage", fichier: "media/J14/plage-coloriage.jpg", couleurs: 16, detail: 1,
-      titre: "Coloriage magique ✨", consigne: "Colorie chaque zone avec la couleur de son numéro… et la magie opère ❤",
-      texte: "Edith t'apporte un coloriage magique 🕊️ Colorie-le ici, ou imprime-le pour le faire aux crayons ❤", signature: "— Moi ❤" } },
-  // Jour 15 : atelier peinture sur céramique au château de Restinclières (Prades-le-Lez). Lui est déjà assis sous les platanes ;
-  // ✋ sur la chaise en face → elle peint son mug (doigt sur le mug = peindre, glisser à côté = tourner, palette à gauche, outils à droite),
-  // ✅ « J'ai fini » → on se tend les mugs (✋) → la surprise montre son mug à elle (avec un bouton pour te l'envoyer) + la photo du tien.
-  // Ton mug : mets sa photo dans media/jour15-mug-lui.jpg (plusieurs photos possibles).
-  // En 3D, ton mug porte un dessin par défaut (« Pour toi ❤ ») ; pour l'habiller avec ton vrai dessin, mets une image « déroulée »
-  // (tout le tour du mug, format environ 3 × 1, anse au bord gauche/droit) dans mugLui.texture, ex. "media/jour15-mug-lui-deroule.jpg".
-  { jour: 15, titre: "Atelier céramique à Restinclières", sousTitre: "Chacun peint son mug… et on se les échange ☕🎨",
-    biome: "restinclieres", copain: "Axel", copine: "Océane",
-    mugLui: { texture: "media/jour15-mug-texture.png", fond: "#f6f1e6" },
-    surprise: { type: "echange", fichiers: ["media/j15/2d435502-9897-46d7-893e-325531bce9d4.jpg"], texte: "Un mug chacun… pour penser à l'autre à chaque café ☕❤", signature: "— Moi ❤" } },
-  // Jour 16 : le sommet du Lagazuoi (Dolomites, 2752 m). On sort du téléphérique, il te suit partout.
+  // Jour 3 : le sommet du Lagazuoi (Dolomites, 2752 m). On sort du téléphérique, il te suit partout.
   // Loulou, la mini loutre, a chipé un krapfen à la vitrine du refuge : la serveuse (sur la terrasse) montre les traces de sucre glace.
   // Une fois trouvée, Loulou t'offre un krapfen à croquer… puis le mot et les photos ci-dessous.
   // Bonus : ✋ à la croix = selfie (photos « selfie ») · ✋ à la longue-vue = photos du panorama + noms des sommets.
-  { jour: 16, titre: "Le Lagazuoi", sousTitre: "2752 m au-dessus des Dolomites… mais où est passée Loulou ? 🦦🍩",
+  { jour: 3, graine: 16, titre: "Le Lagazuoi", sousTitre: "2752 m au-dessus des Dolomites… mais où est passée Loulou ? 🦦🍩",
     biome: "lagazuoi", animal: "loulou", nom: "Loulou", cachette: "auto", copain: "Axel", copine: "Océane",
     selfie: { titre: "Au sommet du Lagazuoi ❤", texte: "Pas trop près du bord, j'ai le vertige… 😅",
-      fichiers: ["media/j16/1e91f814-d314-426c-8a0c-1f2c6444c389.jpg", "media/j16/6c1e4c78-7ef0-4b85-9e15-928766b2efd1.jpg"] },
+      fichiers: ["media/lagazuoi/1e91f814-d314-426c-8a0c-1f2c6444c389.jpg", "media/lagazuoi/6c1e4c78-7ef0-4b85-9e15-928766b2efd1.jpg"] },
     panorama: { titre: "La vue depuis le Lagazuoi 🔭", texte: "C'étaient quand même des vacances magiques ❤",
-      fichiers: ["media/j16/77b27cc2-d117-4e07-8c26-f5d9cbc085ca.jpg", "media/j16/4fbe63cf-053a-4ff7-a533-a59583188b97.jpg",
-                 "media/j16/c351ec72-4d3b-4af7-9558-70ff2489152e.jpg", "media/j16/96f1b87f-d397-4fbb-a83f-388305abb860.jpg",
-                 "media/j16/9df354b0-bc92-411d-93a3-de7dc02fdea1.jpg", "media/j16/031edb2b-5732-48f3-8d34-0c2869e9dd05.jpg"] },
+      fichiers: ["media/lagazuoi/77b27cc2-d117-4e07-8c26-f5d9cbc085ca.jpg", "media/lagazuoi/4fbe63cf-053a-4ff7-a533-a59583188b97.jpg",
+                 "media/lagazuoi/c351ec72-4d3b-4af7-9558-70ff2489152e.jpg", "media/lagazuoi/96f1b87f-d397-4fbb-a83f-388305abb860.jpg",
+                 "media/lagazuoi/9df354b0-bc92-411d-93a3-de7dc02fdea1.jpg", "media/lagazuoi/031edb2b-5732-48f3-8d34-0c2869e9dd05.jpg"] },
     surprise: { type: "krapfen", texte: "J'aime ta spontanéité : tu es vraie quand tu es avec moi, et c'est sûrement une des choses qui me font le plus craquer chez toi… ❤🍩", signature: "— Moi ❤",
-      fichiers: ["media/j16/424fd929-4a4e-47c6-8713-abc850f24862.jpg", "media/j16/9e771bb5-589a-4031-8ecf-c1591514b03c.jpg"] } },
-  // Jour 17 : la chambre d'Océ, dans la coloc (d'après media/J17). Cette fois on joue LUI ! Océ est assise sur son lit.
-  // Charlie est caché sous le lit et attaque les chevilles quand on passe trop près (⤒ pour esquiver quand ses yeux brillent 👀).
-  // ✋ ouvrir l'armoire → la canne à plume · ✋ l'agiter près du lit → Charlie sort et suit la plume (marcher doucement !).
-  // 3 bêtises : le bureau 💻, la douche 🚿, puis le lit 🛏️ (il allume la télé)… piège du ventre, ronrons, et la surprise.
-  { jour: 17, titre: "La chambre d'Océ", sousTitre: "Charlie est sous le lit… et il a faim de chevilles 😼",
-    biome: "chambre_oce", nom: "Charlie", copine: "Océ",
-    surprise: { type: "mot", texte: "Enfoiré de chat 😼❤", signature: "— Moi ❤" } },
-  // Jour 18 : notre première journée ensemble, au bord de l'Hérault à Laroque. On joue Océane (déjà en maillot).
-  // ✋ serviettes aux gros rochers → Axel fait les sandwichs jambon-beurre-fromage (4 ✋), Océane juge, chips pour Axel
-  // → baignade : ✋ l'éclabousser 3 fois → les cailloux plats sous le seuil du moulin : ✋ s'allonger, ✋ discuter 3 fois (nuage en cœur) → ✋ se tourner vers lui → bisou → surprise.
-  { jour: 18, titre: "Notre première journée", sousTitre: "Laroque, au bord de l'Hérault ☀️🌊",
-    biome: "laroque", copain: "Axel", copine: "Océane",
-    surprise: { type: "mot", texte: "Le début de notre plus belle histoire s'est écrit sous ce grand soleil… Je me rappellerai cette journée toute ma vie ❤", signature: "— Moi ❤" } },
-  // Jour 19 : soirée bowling, Océane contre Axel (5 frames). On joue Océane : se placer sur la piste, ✋ Lancer quand la flèche est verte.
-  // Axel commence nul (0, 3, 4, 0) pendant qu'Océane enchaîne les spares… puis il se réveille : 3 strikes d'affilée (TURKEY 🦃) → surprise.
-  { jour: 19, titre: "Soirée bowling", sousTitre: "Océane contre Axel… qui va gagner ? 🎳",
-    biome: "bowling", copain: "Axel", copine: "Océane",
-    surprise: { type: "mot", texte: "C'est si cool, les dates au bowling… surtout quand je gagne à la fin ! La prochaine est pour moi 😏🎳❤", signature: "— Moi ❤" } },
-  // Jour 21 : Cœur de Ville en Lumières sur la place de la Comédie. On se place devant les Trois Grâces,
-  // spectacle de vidéo-mapping sur l'Opéra… puis une lumière s'échappe et file sur un immeuble à droite :
-  // il faut la suivre du regard (glisser) et NOS vidéos y sont projetées. ✋ = vidéo suivante.
-  { jour: 21, titre: "Cœur de Ville en Lumières", sousTitre: "La Comédie s'illumine ✨", biome: "comedie", copain: "Axel", copine: "Océane",
-    // vidéos (.mp4 H.264) et/ou photos (.jpg), projetées dans l'ordre sur l'immeuble. Vide = message d'attente.
-    // ex. ["media/j21/video1.mp4", "media/j21/photo1.jpg", "media/j21/video2.mp4"]
-    medias: [],
-    dureePhoto: 6,                     // secondes par photo
-    surprise: { type: "mot", texte: "Le monde brille grâce à nous ✨❤", signature: "— Moi ❤" } },
-  { jour: 22, titre: "Le rougail piégé", sousTitre: "Un vrai piment antillais… qui a fondu dans la cocotte 🌶️", biome: "appart", scenario: "rougail", copain: "Axel", copine: "Océane",
+      fichiers: ["media/lagazuoi/424fd929-4a4e-47c6-8713-abc850f24862.jpg", "media/lagazuoi/9e771bb5-589a-4031-8ecf-c1591514b03c.jpg"] } },
+
+  // Jour 4
+  { jour: 4, graine: 22, titre: "Le rougail piégé", sousTitre: "Un vrai piment antillais… qui a fondu dans la cocotte 🌶️", biome: "appart", scenario: "rougail", copain: "Axel", copine: "Océane",
     // qui tombe sur la cuillère piquante : "hasard" (par défaut), "oceane" ou "axel"
     victime: "hasard",
     surprise: { type: "mot", texte: "Merci d'être le cobaye de mes recettes, hihi 🌶️❤", signature: "— Moi ❤" } },
-  // Jour 23 : les 20 ans de Loïs, chez les parents d'Axel (salon, salle à manger, cuisine d'après media/J23).
+
+  // Jour 5 : la chambre d'Océ, dans la coloc (d'après media/chambre-oce). Cette fois on joue LUI ! Océ est assise sur son lit.
+  // Charlie est caché sous le lit et attaque les chevilles quand on passe trop près (⤒ pour esquiver quand ses yeux brillent 👀).
+  // ✋ ouvrir l'armoire → la canne à plume · ✋ l'agiter près du lit → Charlie sort et suit la plume (marcher doucement !).
+  // 3 bêtises : le bureau 💻, la douche 🚿, puis le lit 🛏️ (il allume la télé)… piège du ventre, ronrons, et la surprise.
+  { jour: 5, graine: 17, titre: "La chambre d'Océ", sousTitre: "Charlie est sous le lit… et il a faim de chevilles 😼",
+    biome: "chambre_oce", nom: "Charlie", copine: "Océ",
+    surprise: { type: "mot", texte: "Enfoiré de chat 😼❤", signature: "— Moi ❤" } },
+
+  // Jour 6 : balade en paddle au lac du Crès avec lui ; trouver les 5 canards cachés autour de l'île (ils te suivent en file indienne).
+  // Commandes : joystick (ZQSD) = pagayer / tourner · glisser à droite (souris) = caméra · ✋ (E) près d'un canard · ⤒ (Espace) = l'éclabousser.
+  // surprise : remplace par une photo ("photo" + fichiers) ou un mot.
+  { jour: 6, graine: 9, titre: "Paddle au lac du Crès", sousTitre: "Coin coin ! 🦆", biome: "paddle", copain: "Axel", copine: "Océane",
+    surprise: { type: "mot", texte: "Je repense tous les jours à notre été si doux. Me dire que je vais pouvoir vivre ça toute ma vie avec toi fait de moi l'homme le plus gâté du monde, je t'aime… ❤", signature: "— Moi ❤" } },
+
+  // Jour 7 : l'éclipse totale de l'été, promenade du Peyrou. Pas de lunettes ! Il faut se faufiler dans la foule
+  // et demander aux gens ; le vieux monsieur à la canne prête sa paire → cinématique (lunettes, croissant, totalité).
+  // surprise : tant que « fichiers » est vide, la cinématique de l'éclipse suffit (pas de fenêtre).
+  // Ajoute tes photos (type "photo", plusieurs fichiers possibles) ou ta vidéo (type "video") pour qu'elles s'ouvrent pendant la totalité.
+  { jour: 7, graine: 5, titre: "L'éclipse au Peyrou", sousTitre: "Pas de lunettes… et l'éclipse commence ! 😱",
+    biome: "peyrou", copain: "Axel", copine: "Océane",
+    surprise: { type: "photo", texte: "Notre éclipse ❤",
+      fichiers: ["media/peyrou/0a2f97ba-ba5e-40b9-9da2-e8420572357e.jpg", "media/peyrou/f698fbd2-72f4-4e32-87f1-7c1450b15562.jpg",
+                 "media/peyrou/5a372713-bb9d-42fc-8519-3b3caf9d521b.jpg", "media/peyrou/71839967-8494-4f48-acba-7bcdd111b740.jpg"] } },
+
+  // Jour 8 : les 20 ans de Loïs, chez les parents d'Axel (salon, salle à manger, cuisine d'après media/anniv).
   // « Qui est qui ? » : ✋ près de quelqu'un → un indice → choisir son prénom. Erreur = 2e indice ; 2 erreurs = plus que 3 choix.
   // ✋ près d'Axel = un coup de pouce (« axel »). Tout le monde trouvé → à table, lumières éteintes, ✋ chanter, Loïs souffle → surprise.
   // Pour chaque personne :
@@ -244,7 +114,7 @@ window.JOURS = [
   //   apparence : genre "f"/"m", age "jeune"/"adulte"/"senior", cheveux (couleur), coiffure (court, ras, degarni, chauve, court_f,
   //            carre, mi_long, long, boucles, chignon), lunettes (true / couleur), barbe (true / couleur), haut, bas, gilet (couleurs),
   //            jupe (true), tient (telephone, verre, biere, assiettes, bouteille, torchon), taille (ex. 0.95)
-  { jour: 23, titre: "Les 20 ans de Loïs", sousTitre: "Toute la famille est là… qui est qui ? 🎂", biome: "anniv", copain: "Axel", copine: "Océane", fete: "Loïs",
+  { jour: 8, graine: 23, titre: "Les 20 ans de Loïs", sousTitre: "Toute la famille est là… qui est qui ? 🎂", biome: "anniv", copain: "Axel", copine: "Océane", fete: "Loïs",
     famille: [
       { nom: "Loïs", place: "gateau", genre: "f", age: "jeune", cheveux: "#e2c48a", coiffure: "long", lunettes: true, haut: "#f4f1ec", bas: "#2b3a5a",
         indices: ["C'est MA soirée ! 🎂 Vingt bougies… ne les compte pas, s'il te plaît 🙈", "Je suis la petite sœur d'Axel… enfin, plus si petite : 20 ans aujourd'hui !"],
@@ -280,8 +150,156 @@ window.JOURS = [
         indices: ["Mes deux filles se ressemblent tellement… même moi, parfois, j'hésite 😄", "Je suis la mamie d'Axel, la maman des jumelles 👵"],
         axel: "mamie Lysiane, c'est la maman des jumelles… et la femme de papi Michel", bravo: "Bravo ma chérie ! 😘" }
     ],
-    surprise: { type: "mot", texte: "Écris ici ton petit mot du jour 23 🎂", signature: "— Moi ❤" } },
-  // Jour 24 : la soirée piscine chez les parents d'Axel (pool house, piscine, d'après media/J24). Loïs mixe de la trance.
+    surprise: { type: "mot", texte: "Écris ici ton petit mot 🎂", signature: "— Moi ❤" } },
+
+  // Jour 9 : atelier peinture sur céramique au château de Restinclières (Prades-le-Lez). Lui est déjà assis sous les platanes ;
+  // ✋ sur la chaise en face → elle peint son mug (doigt sur le mug = peindre, glisser à côté = tourner, palette à gauche, outils à droite),
+  // ✅ « J'ai fini » → on se tend les mugs (✋) → la surprise montre son mug à elle (avec un bouton pour te l'envoyer) + la photo du tien.
+  // Ton mug : mets sa photo dans media/restinclieres/mug-lui.jpg (plusieurs photos possibles).
+  // En 3D, ton mug porte un dessin par défaut (« Pour toi ❤ ») ; pour l'habiller avec ton vrai dessin, mets une image « déroulée »
+  // (tout le tour du mug, format environ 3 × 1, anse au bord gauche/droit) dans mugLui.texture, ex. "media/restinclieres/mug-lui-deroule.jpg".
+  { jour: 9, graine: 15, titre: "Atelier céramique à Restinclières", sousTitre: "Chacun peint son mug… et on se les échange ☕🎨",
+    biome: "restinclieres", copain: "Axel", copine: "Océane",
+    mugLui: { texture: "media/restinclieres/mug-texture.png", fond: "#f6f1e6" },
+    surprise: { type: "echange", fichiers: ["media/restinclieres/2d435502-9897-46d7-893e-325531bce9d4.jpg"], texte: "Un mug chacun… pour penser à l'autre à chaque café ☕❤", signature: "— Moi ❤" } },
+
+  // Jour 10 : notre appartement (modélisé d'après media/appart/plan-appartement.png). 2 souvenirs à débloquer :
+  //   🧩 s'asseoir sur le tabouret de la cuisine → puzzle de la photo · 📖 le livre sur la table basse → le livre à feuilleter
+  // (la recette et le film sont pour le jour 20 : si on essaie, Axel a « de meilleures idées »)
+  // missions possibles : "recette", "puzzle", "livre", "vlog" (on peut les répartir comme on veut entre les jours "appart")
+  // Commandes : joystick (ZQSD) = marcher · glisser = caméra · ✋ (E) = action.
+  { jour: 10, graine: 10, titre: "Chez nous", sousTitre: "Notre petit nid 🏠", biome: "appart", copain: "Axel",
+    missions: ["puzzle", "livre"],
+    // la photo du puzzle et le nombre de pièces (la grille s'adapte au format de la photo)
+    puzzle: { fichiers: ["media/appart/9689eb49-731a-4217-8686-1ea9ae4cdbd2.jpg"], pieces: 50, texte: "" },
+    // le livre scanné : mets les pages dans media/livre/ (page01.jpg, page02.jpg, …) et indique leur nombre
+    // (la page 1 = la couverture) — ou donne la liste exacte dans pages: ["media/livre/xxx.jpg", ...]
+    livre: { titre: "Notre livre 📖", dossier: "media/livre/", nombre: 0, extension: ".jpg", texte: "" } },
+
+  // Jour 11 : descente de trail à fond ! ← → pour se décaler, ⤒ (ou ✋) pour sauter.
+  // Un obstacle percuté = les clés tombent : il faut passer dessus pour les ramasser, sinon retour à la dernière balise.
+  // Il attend sous l'arche d'arrivée ; la surprise s'ouvre à l'arrivée.
+  { jour: 11, graine: 6, titre: "Descente de trail", sousTitre: "À fond dans la descente… sans perdre les clés ! 🔑",
+    biome: "trail", copain: "Axel", copine: "Océane",
+    surprise: { type: "cadeau", texte: "Merci de chercher à partager mes passions, je suis si heureux… ❤🏃", fichiers: [] } },
+
+  // Jour 12 : balade en Camargue. Edith la calopsite se cache au milieu des flamants roses ;
+  // ils sont trop serrés pour passer… il faut attendre qu'ils s'envolent et courir la chercher.
+  // Elle tend alors un cadeau (texte ci-dessous, + une image optionnelle dans fichiers).
+  { jour: 12, graine: 2, titre: "Balade en Camargue", sousTitre: "Edith s'est cachée parmi les flamants roses…",
+    biome: "camargue", animal: "calopsite", nom: "Edith", cachette: "auto",
+    surprise: { type: "cadeau", texte: "Je suis allé en Camargue et c'était pas si pire que ce que le vieux ronchon nous disait… Bon, il avait peut-être raison pour les moustiques 🦟 En revanche, j'y ai retrouvé l'amour de ma vie au milieu de cotons-tiges roses volants, et c'était une trop belle journée ! ❤", fichiers: [] } },
+
+  // Jour 13 : le réveil dans notre appart. Elle somnole, il part au boulot avec un bisou sur le front,
+  // 5 secondes de rêve, puis elle se lève et trouve un post-it sur le bar de la cuisine.
+  // (✋ / E pendant l'intro = la passer)
+  { jour: 13, graine: 11, titre: "Bonjour mon cœur", biome: "appart", scenario: "reveil", copain: "Axel", copine: "Océane",
+    // le mot du post-it (retours à la ligne avec \n)
+    surprise: { type: "postit", texte: "Passe une bonne journée, raconte-moi ce que tu fais !\nJ'ai hâte de te retrouver, je t'aime ❤", signature: "— Moi ❤" } },
+
+  // Jour 14 : parapente depuis le sommet du Puy de Dôme. La surprise : lui, qui a le vertige, a réservé un biplace… et c'est toi qui pilotes !
+  // 1) ✋ gonfle la voile, ← → pour la garder droite · 2) course d'élan : tape ✋ très vite (il prend peur à mi-pente !)
+  // 3) vol : ← → tourner · ↑ accélérer · ↓ freiner · ⬇ maintenu (C / Espace) = les oreilles pour descendre · 🪂 ✋ (E) = arrondi près du sol
+  // Objectif : se poser dans le cercle 🎯 en bas (il s'agrandit après chaque essai raté). Ensuite il embrasse la terre ferme… câlin… surprise.
+  { jour: 14, graine: 12, titre: "Envol du Puy de Dôme", sousTitre: "Il a le vertige… et il t'a réservé un vol en parapente ! 🪂",
+    biome: "puy_dome", copain: "Axel", copine: "Océane",
+    surprise: { type: "mot", texte: "Au 7ᵉ ciel avec toi ❤🪂", signature: "— Moi ❤" } },
+
+  // Jour 15 : Cœur de Ville en Lumières sur la place de la Comédie. On se place devant les Trois Grâces,
+  // spectacle de vidéo-mapping sur l'Opéra… puis une lumière s'échappe et file sur un immeuble à droite :
+  // il faut la suivre du regard (glisser) et NOS vidéos y sont projetées. ✋ = vidéo suivante.
+  { jour: 15, graine: 21, titre: "Cœur de Ville en Lumières", sousTitre: "La Comédie s'illumine ✨", biome: "comedie", copain: "Axel", copine: "Océane",
+    // vidéos (.mp4 H.264) et/ou photos (.jpg), projetées dans l'ordre sur l'immeuble. Vide = message d'attente.
+    // ex. ["media/comedie/video1.mp4", "media/comedie/photo1.jpg", "media/comedie/video2.mp4"]
+    medias: [],
+    dureePhoto: 6,                     // secondes par photo
+    surprise: { type: "mot", texte: "Le monde brille grâce à nous ✨❤", signature: "— Moi ❤" } },
+
+  // Jour 16 : lever de soleil depuis les ruines du château de Viviourès (falaise de l'Hortus), face au Pic Saint-Loup.
+  // Elle fait décoller son drone et doit prendre 3 photos : vous deux, le lever de soleil, une chèvre (cachées sur le Pic).
+  // Commandes : joystick (ZQSD) = avancer / tourner · glisser à droite (souris) = caméra · ⬆ ⬇ (Espace / C) = altitude · 📸 (E) = photo.
+  // surprise : l'album des 3 photos prises par le drone s'ouvre à la fin ; les fichiers ajoutés ici s'affichent à la suite.
+  { jour: 16, graine: 8, titre: "Lever de soleil à Viviourès", sousTitre: "L'aube sur le Pic Saint-Loup… et un drone 🚁",
+    biome: "hortus", copain: "Axel", copine: "Océane",
+    surprise: { type: "photo", texte: "C'était un moment magique, on l'aura fait au bon moment, ce lever de soleil ! Merci pour tout, mon cœur ❤🌄",
+      fichiers: ["media/hortus/68a024f0-1e2b-4645-97cb-6a3826ceb1a7.jpg", "media/hortus/9d67a9fd-b766-4fc0-8c71-0c9e4ebb9c4a.jpg",
+                 "media/hortus/9a91dc76-fed2-4cd7-ad08-a2fd8009bee2.jpg", "media/hortus/24d2dc3c-0a20-4357-931a-aac01938f0a3.jpg",
+                 "media/hortus/e5a82c24-ad9d-444b-b82c-895e480f8ba4.jpg", "media/hortus/0a0e3605-f292-4928-b63d-0a48aa1d8910.jpg"] } },
+
+  // Jour 17 : notre première journée ensemble, au bord de l'Hérault à Laroque. On joue Océane (déjà en maillot).
+  // ✋ serviettes aux gros rochers → Axel fait les sandwichs jambon-beurre-fromage (4 ✋), Océane juge, chips pour Axel
+  // → baignade : ✋ l'éclabousser 3 fois → les cailloux plats sous le seuil du moulin : ✋ s'allonger, ✋ discuter 3 fois (nuage en cœur) → ✋ se tourner vers lui → bisou → surprise.
+  { jour: 17, graine: 18, titre: "Notre première journée", sousTitre: "Laroque, au bord de l'Hérault ☀️🌊",
+    biome: "laroque", copain: "Axel", copine: "Océane",
+    surprise: { type: "mot", texte: "Le début de notre plus belle histoire s'est écrit sous ce grand soleil… Je me rappellerai cette journée toute ma vie ❤", signature: "— Moi ❤" } },
+
+  // Jour 18 : soirée bowling, Océane contre Axel (5 frames). On joue Océane : se placer sur la piste, ✋ Lancer quand la flèche est verte.
+  // Axel commence nul (0, 3, 4, 0) pendant qu'Océane enchaîne les spares… puis il se réveille : 3 strikes d'affilée (TURKEY 🦃) → surprise.
+  { jour: 18, graine: 19, titre: "Soirée bowling", sousTitre: "Océane contre Axel… qui va gagner ? 🎳",
+    biome: "bowling", copain: "Axel", copine: "Océane",
+    surprise: { type: "mot", texte: "C'est si cool, les dates au bowling… surtout quand je gagne à la fin ! La prochaine est pour moi 😏🎳❤", signature: "— Moi ❤" } },
+
+  // Jour 19 : nuit étoilée au lac du Crès, vue à la première personne (allongée sur la serviette, lui à côté).
+  // Il faut repérer « objectif » étoiles filantes en appuyant sur ✋ quand on en voit une ; ensuite il offre un cadeau.
+  // copain : le prénom affiché quand il parle (sinon « Lui »).
+  { jour: 19, graine: 4, titre: "Nuit étoilée au lac du Crès", sousTitre: "Allongée près de lui… repère 5 étoiles filantes 🌠",
+    biome: "lac_nuit", objectif: 5, copain: "Axel", copine: "Océane",
+    surprise: { type: "cadeau", texte: "De toutes les étoiles qu'on admire, tu es celle que je préfère. Merci de faire briller ma vie depuis des mois, je t'aime… ✨❤", fichiers: [] } },
+
+  // Jour 20 : soirée à la maison. 2 souvenirs : 👨‍🍳 parler à Axel qui cuisine → la recette ·
+  //   🎬 s'allonger sur le canapé → il s'assoit à côté, le vlog passe à la télé
+  // (le livre et le puzzle sont pour le jour 10 : Axel a « de meilleures idées »)
+  { jour: 20, graine: 20, titre: "Soirée à la maison", sousTitre: "Le chef cuisine, et après… film 🎬", biome: "appart", copain: "Axel",
+    missions: ["recette", "vlog"],
+    // la recette du chef : ingrédients à cocher (l'émoji au début sert d'icône), étapes une par une
+    // (une étape = un texte, ou { emoji, texte }), puis le four animé et la phrase de fin
+    recette: {
+      titre: "Filet mignon en croûte au fromage",
+      personnes: "2 amoureux", temps: "15 min + 40 min de four",
+      ingredients: ["🥩 1 filet mignon de porc", "🥐 1 pâte feuilletée", "🟡 De la moutarde", "🌿 Des herbes de Provence",
+                    "🧀 Du fromage à croque-monsieur", "🐮 Des Vache qui rit", "🥚 1 jaune d'œuf"],
+      etapes: [
+        { emoji: "🥐", texte: "Badigeonner la pâte feuilletée de moutarde." },
+        { emoji: "🥩", texte: "Badigeonner le filet mignon de moutarde et d'herbes de Provence." },
+        { emoji: "🧀", texte: "Placer généreusement du fromage à croque-monsieur sur la pâte feuilletée." },
+        { emoji: "🐮", texte: "Ajouter des bouts de Vache qui rit sur la pâte." },
+        { emoji: "🌯", texte: "Déposer le filet mignon et l'emballer entièrement dans la pâte." },
+        { emoji: "🥚", texte: "Badigeonner d'un jaune d'œuf." }
+      ],
+      four: { minutes: 40, temperature: "180 °C" },   // dernière étape : on enfourne (minuteur accéléré)
+      fin: "Déguster chaud !",
+      mot: "",                         // petit mot sous « Déguster chaud ! », ex. "Avec tout mon amour ❤"
+      fichiers: []                     // une photo du plat (facultatif), ex. ["media/recette/plat.jpg"]
+    },
+    // le vlog des Dolomites (.mp4 H.264)
+    vlog: { fichiers: ["media/dolomites.mp4"] } },
+
+  // Jour 21 : pique-nique sur la plage au coucher du soleil. ✋ près du plaid pour déballer, puis 3 épreuves :
+  // les mouettes (cours vers elles + ✋), les moustiques (✋ près de l'essaim), puis les deux. 3 vols ou 3 piqûres = on recommence.
+  // À la fin, Edith arrive de la mer en volant avec un petit mot dans le bec : c'est ce mot qui s'affiche ci-dessous.
+  { jour: 21, graine: 14, titre: "Pique-nique au coucher du soleil", sousTitre: "Un plaid, du rosé, la mer… et des mouettes bien gourmandes 🌅",
+    biome: "plage_soir", copain: "Axel", copine: "Océane",
+    // L'enveloppe d'Edith contient un coloriage magique (peinture par numéros) fabriqué à partir de la photo :
+    // couleurs = nombre de couleurs (16) · detail = finesse (1 normal, 0.6 = zones plus grosses, 1.5 = plus de petites zones) · bouton 🖨️ = feuille A4
+    surprise: { type: "coloriage", fichier: "media/plage/plage-coloriage.jpg", couleurs: 16, detail: 1,
+      titre: "Coloriage magique ✨", consigne: "Colorie chaque zone avec la couleur de son numéro… et la magie opère ❤",
+      texte: "Edith t'apporte un coloriage magique 🕊️ Colorie-le ici, ou imprime-le pour le faire aux crayons ❤", signature: "— Moi ❤" } },
+
+  // Jour 22 : le chalet de Camprieu. Lui sirote un verre sur la terrasse ; en bas du jardin, une slackline entre deux hêtres.
+  // ✋ près du hêtre de gauche pour monter · ← → pour se rattraper (pousse du côté où tu penches) · ↑ avancer · ↓ reculer · ✋ sauter de la ligne.
+  // Chaque chute calme un peu la ligne ; après 3 chutes, il descend te tenir la main. Au bout : câlin… et la surprise.
+  { jour: 22, graine: 13, titre: "La slackline du chalet", sousTitre: "Camprieu, au pied de l'Aigoual… on joue les funambules ? 🤸",
+    biome: "chalet", copain: "Axel", copine: "Océane",
+    surprise: { type: "mot", texte: "Écris ici ton petit mot 🏔️", signature: "— Moi ❤" } },
+
+  // Jour 23 : le rooftop de l'Arbre Blanc à Montpellier, au coucher du soleil.
+  // La loutre est barmaid derrière le comptoir : elle sert un verre de blanc… et la surprise ci-dessous.
+  { jour: 23, graine: 3, titre: "Rooftop de l'Arbre Blanc", sousTitre: "Coucher de soleil sur Montpellier… mais qui tient le bar ?",
+    biome: "rooftop", animal: "loutre", cachette: "auto",
+    surprise: { type: "cadeau", texte: "Toi, moi, un coucher de soleil et le début d'une relation fantastique… Je t'aime ❤\nAu fait, t'étais si belle dans ta robe à pois 😍",
+      fichiers: ["media/rooftop/1b144f04-78db-43e5-9c11-3154d2cfd763.jpg", "media/rooftop/3e8ad604-1b33-45d9-ab20-6c68c5ae2581.jpg", "media/rooftop/4dc7966f-29a7-4578-b799-824345622de1.jpg"] } },
+
+  // Jour 24 : la soirée piscine chez les parents d'Axel (pool house, piscine, d'après media/piscine). Loïs mixe de la trance.
   // Les copains commandent des cocktails (✋ pour prendre la commande), on les prépare au bar à cocktails, on les leur apporte.
   // Puis Axel trinque avec Océane, Loïs lui confie les platines : taper sur le temps pendant la montée → DROP → tout le monde à l'eau.
   // Fin : assis au bord de la terrasse avec Axel, feu d'artifice, « Joyeux Noël » → surprise.
@@ -292,7 +310,7 @@ window.JOURS = [
   //   bavard : ce qu'il raconte quand on lui parle · resteAuSec: true = il ne plonge pas au moment du drop
   //   apparence : genre "f"/"m", cheveux (couleur), coiffure (court, ras, degarni, court_f, carre, mi_long, long, boucles, chignon),
   //               barbe (true / couleur), lunettes (true), soleil (true = lunettes de soleil), haut, bas, short (true), torseNu (true), jupe (true)
-  { jour: 24, titre: "La soirée piscine", sousTitre: "Loïs aux platines, cocktails au bord de l'eau 🍹🎧", biome: "piscine", copain: "Axel", copine: "Océane",
+  { jour: 24, graine: 24, titre: "La soirée piscine", sousTitre: "Loïs aux platines, cocktails au bord de l'eau 🍹🎧", biome: "piscine", copain: "Axel", copine: "Océane",
     tenue: "maillot",
     amis: [
       { nom: "Loïs", role: "dj", place: "platines", genre: "f", age: "jeune", cheveux: "#e2c48a", coiffure: "long", haut: "#1d1c22", bas: "#1d1c22", short: true,

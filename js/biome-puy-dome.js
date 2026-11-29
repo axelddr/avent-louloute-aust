@@ -237,7 +237,7 @@ window.AV = window.AV || {};
 
   // =====================================================================
   AV.biomes.puy_dome = function (cfg) {
-    var rng = AV.rng(1212 + cfg.jour);
+    var rng = AV.rng(1212 + (cfg.graine || cfg.jour));
     var nomLui = cfg.copain || 'Axel';
     var mo = new AV.Monde({
       rayon: 99999, hauteur: H, surface: 'herbe', ciel: CIEL, brouillard: [700, 11000],

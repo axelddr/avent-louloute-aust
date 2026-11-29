@@ -180,7 +180,7 @@ window.AV = window.AV || {};
   AV.biomes = AV.biomes || {};
   AV.gens = { membre: membre, tete: tete }; // réutilisés par d'autres décors (jour 24)
   AV.biomes.anniv = function (cfg) {
-    var rng = AV.rng(2323 + cfg.jour);
+    var rng = AV.rng(2323 + (cfg.graine || cfg.jour));
     var nomLui = cfg.copain || 'Axel', nomElle = cfg.copine || 'Océane', fete = cfg.fete || 'Loïs';
     var mo = new AV.Monde({
       rayon: 16, hauteur: H, surface: 'pave', ciel: CIEL, brouillard: [40, 160],

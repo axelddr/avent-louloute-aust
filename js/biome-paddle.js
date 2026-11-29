@@ -143,7 +143,7 @@ window.AV = window.AV || {};
 
   // =====================================================================
   AV.biomes.paddle = function (cfg) {
-    var rng = AV.rng(9009 + cfg.jour);
+    var rng = AV.rng(9009 + (cfg.graine || cfg.jour));
     var nomLui = cfg.copain || 'Axel';
     var mo = new AV.Monde({
       rayon: 9999, hauteur: function () { return 0; }, surface: 'eau', ciel: CIEL, brouillard: [180, 900],

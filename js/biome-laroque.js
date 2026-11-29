@@ -136,7 +136,7 @@ window.AV = window.AV || {};
 
   AV.biomes = AV.biomes || {};
   AV.biomes.laroque = function (cfg) {
-    var rng = AV.rng(1818 + cfg.jour);
+    var rng = AV.rng(1818 + (cfg.graine || cfg.jour));
     var nomLui = cfg.copain || 'Axel', nomElle = cfg.copine || 'Océane';
     var mo = new AV.Monde({
       rayon: 70, hauteur: H, surface: 'herbe', ciel: CIEL, brouillard: [120, 1100],

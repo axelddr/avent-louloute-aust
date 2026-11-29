@@ -702,7 +702,7 @@ window.AV = window.AV || {};
         else { videoKO = true; sansVideo(); }
       });
     }
-    function sansVideo() { if (calque) { calque.style.opacity = '0'; calque.style.display = 'none'; } texEcran.dessiner('manque', fichierVlog || 'media/jour10-dolomites.mp4'); }
+    function sansVideo() { if (calque) { calque.style.opacity = '0'; calque.style.display = 'none'; } texEcran.dessiner('manque', fichierVlog || 'media/dolomites.mp4'); }
     function arreterVideo() {
       filmEnCours = false; besoinSon = false;
       if (video) { try { video.pause(); } catch (e) { } }

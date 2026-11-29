@@ -137,7 +137,7 @@ window.AV = window.AV || {};
 
   // =====================================================================
   AV.biomes.plage_soir = function (cfg) {
-    var rng = AV.rng(1414 + cfg.jour);
+    var rng = AV.rng(1414 + (cfg.graine || cfg.jour));
     var nomLui = cfg.copain || 'Axel';
     var mo = new AV.Monde({
       rayon: 26, hauteur: sol, surface: 'sable', ciel: CIEL, brouillard: [90, 1700],

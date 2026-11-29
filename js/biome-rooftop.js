@@ -189,7 +189,7 @@ window.AV = window.AV || {};
 
   // =====================================================================
   AV.biomes.rooftop = function (cfg) {
-    var rng = AV.rng(3003 + cfg.jour);
+    var rng = AV.rng(3003 + (cfg.graine || cfg.jour));
     var nom = cfg.nom || AV.nomAnimal(cfg.animal);
     var mo = new AV.Monde({
       rayon: 11.95, hauteur: function () { return 0; }, surface: 'bois', ciel: CIEL, brouillard: [300, 2300],

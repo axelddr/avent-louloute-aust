@@ -241,7 +241,7 @@ window.AV = window.AV || {};
 
   AV.biomes = AV.biomes || {};
   AV.biomes.lagazuoi = function (cfg) {
-    var rng = AV.rng(1616 + cfg.jour);
+    var rng = AV.rng(1616 + (cfg.graine || cfg.jour));
     var nomLui = cfg.copain || 'Axel', nom = cfg.nom || 'Loulou';
     var mo = new AV.Monde({
       rayon: 33, hauteur: H, surface: 'gravier', ciel: CIEL, brouillard: [350, 12500],

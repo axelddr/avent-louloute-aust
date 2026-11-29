@@ -111,7 +111,7 @@ window.AV = window.AV || {};
 
   // =====================================================================
   AV.biomes.golf = function (cfg) {
-    var rng = AV.rng(7007 + cfg.jour);
+    var rng = AV.rng(7007 + (cfg.graine || cfg.jour));
     var nomLui = cfg.copain || 'Axel';
     var mo = new AV.Monde({
       rayon: 9999, hauteur: function () { return 0; }, surface: 'herbe', ciel: CIEL, brouillard: [180, 3400],

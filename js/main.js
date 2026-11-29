@@ -4,7 +4,7 @@ window.AV = window.AV || {};
   'use strict';
 
   var params = new URLSearchParams(location.search);
-  var TEST = params.get('test') === '1' || location.hash === '#test'; // #test : pour la version en ligne (claude.ai)
+  var TEST = !!(window.CONFIG && window.CONFIG.test) || params.get('test') === '1' || location.hash === '#test'; // #test : pour la version en ligne (claude.ai)
   var CONFIG = window.CONFIG || { annee: new Date().getFullYear(), titre: 'Louloute\'s Advent Calendar', indiceApres: 120, indiceChaudFroid: 240 };
   var JOURS = window.JOURS || [];
 
@@ -142,7 +142,7 @@ window.AV = window.AV || {};
           return dx * dx + dz * dz > 100 && c.x * c.x + c.z * c.z < R * R;
         });
         if (!ok.length) ok = m.cachettes;
-        spot = ok[Math.floor(AV.rng(cfg.jour * 977 + 13)() * ok.length)];
+        spot = ok[Math.floor(AV.rng((cfg.graine || cfg.jour) * 977 + 13)() * ok.length)];
       }
       animal.placer(spot.x, m.hauteur(spot.x, spot.z) + (spot.y || 0), spot.z, Math.random() * Math.PI * 2);
       scene.add(animal.groupe);

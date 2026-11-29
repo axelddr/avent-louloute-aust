@@ -151,7 +151,7 @@ window.AV = window.AV || {};
 
   // =====================================================================
   AV.biomes.peyrou = function (cfg) {
-    var rng = AV.rng(5005 + cfg.jour);
+    var rng = AV.rng(5005 + (cfg.graine || cfg.jour));
     var nomLui = cfg.copain || 'Axel';
     function hauteur(x, z) { return (x > -64 && x < 74 && Math.abs(z) < 27) ? 0 : BAS; }
     var mo = new AV.Monde({

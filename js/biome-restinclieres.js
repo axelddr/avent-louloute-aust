@@ -174,7 +174,7 @@ window.AV = window.AV || {};
 
   // =====================================================================
   AV.biomes.restinclieres = function (cfg) {
-    var rng = AV.rng(1515 + cfg.jour);
+    var rng = AV.rng(1515 + (cfg.graine || cfg.jour));
     var nomLui = cfg.copain || 'Axel';
     var mo = new AV.Monde({
       rayon: 42, hauteur: H, surface: 'gravier', ciel: CIEL, brouillard: [90, 4200],

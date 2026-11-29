@@ -94,7 +94,7 @@ window.AV = window.AV || {};
 
   // =====================================================================
   AV.biomes.trail = function (cfg) {
-    var rng = AV.rng(6006 + cfg.jour);
+    var rng = AV.rng(6006 + (cfg.graine || cfg.jour));
     var nomLui = cfg.copain || 'Axel';
     var mo = new AV.Monde({
       rayon: 9999, hauteur: function () { return PY[0]; }, surface: 'sable', ciel: CIEL, brouillard: [120, 900],

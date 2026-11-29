@@ -178,7 +178,7 @@ window.AV = window.AV || {};
 
   // =====================================================================
   AV.biomes.camargue = function (cfg) {
-    var rng = AV.rng(4200 + cfg.jour);
+    var rng = AV.rng(4200 + (cfg.graine || cfg.jour));
     var ciel = (cfg.ambiance && cfg.ambiance.ciel && AV.CIELS[cfg.ambiance.ciel]) || CIEL;
     var nom = cfg.nom || AV.nomAnimal(cfg.animal);
     var mo = new AV.Monde({

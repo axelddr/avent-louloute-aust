@@ -446,7 +446,7 @@ window.AV = window.AV || {};
   //  PLAGE au coucher du soleil
   // =====================================================================
   AV.biomes.plage = function (cfg) {
-    var rng = AV.rng(100 + cfg.jour);
+    var rng = AV.rng(100 + (cfg.graine || cfg.jour));
     var ciel = CIELS[(cfg.ambiance && cfg.ambiance.ciel) || 'coucher'] || CIELS.coucher;
     var PONTON = { x0: 7.8, x1: 10.6, z0: -27, z1: -4.5 };
     var sol = function (x, z) {
@@ -560,7 +560,7 @@ window.AV = window.AV || {};
   //  FORÊT ENNEIGÉE avec lac gelé, chalet et aurore
   // =====================================================================
   AV.biomes.foret_neige = function (cfg) {
-    var rng = AV.rng(200 + cfg.jour);
+    var rng = AV.rng(200 + (cfg.graine || cfg.jour));
     var ciel = CIELS[(cfg.ambiance && cfg.ambiance.ciel) || 'hiver'] || CIELS.hiver;
     var LAC = { x: 12, z: -10, r: 9 };
     var H = function (x, z) {
@@ -651,7 +651,7 @@ window.AV = window.AV || {};
   //  VILLE LA NUIT : avenues, place, fontaine, marché de Noël
   // =====================================================================
   AV.biomes.ville_nuit = function (cfg) {
-    var rng = AV.rng(300 + cfg.jour);
+    var rng = AV.rng(300 + (cfg.graine || cfg.jour));
     var ciel = CIELS[(cfg.ambiance && cfg.ambiance.ciel) || 'nuit'] || CIELS.nuit;
     var H = function () { return 0; };
     var m = new Monde({ rayon: 36, hauteur: H, surface: 'pave', depart: { x: 0, z: 30, angle: Math.PI }, theme: 'ville_nuit', ambiance: 'ville', brouillard: [28, 110] });
@@ -807,7 +807,7 @@ window.AV = window.AV || {};
 
   function generique(cfg) {
     var pr = PRESETS[cfg.biome] || PRESETS.campagne;
-    var rng = AV.rng(400 + cfg.jour * 7);
+    var rng = AV.rng(400 + (cfg.graine || cfg.jour) * 7);
     var nomCiel = (cfg.ambiance && cfg.ambiance.ciel) || pr.ciel;
     var ciel = Object.assign({}, CIELS[nomCiel] || CIELS.jour, nomCiel === pr.ciel ? (pr.cielPerso || {}) : {});
     var LAC = { x: 0, z: -6, r: 9 };

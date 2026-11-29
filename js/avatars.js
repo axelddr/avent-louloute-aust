@@ -205,7 +205,7 @@ window.AV = window.AV || {};
     var t = cfg && cfg.tenue;
     if (t && typeof t === 'object') return t;
     if (t && TENUES[t]) return TENUES[t];
-    var j = cfg && cfg.jour ? cfg.jour : 0;
+    var j = cfg ? (cfg.graine || cfg.jour || 0) : 0; // graine = numéro d'origine du jour (tenue inchangée si on réordonne)
     return TENUES[PAR_JOUR[j] || 'ete_blanche'];
   }
 

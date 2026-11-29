@@ -205,7 +205,7 @@ window.AV = window.AV || {};
 
   // =====================================================================
   AV.biomes.lac_nuit = function (cfg) {
-    var rng = AV.rng(4004 + cfg.jour);
+    var rng = AV.rng(4004 + (cfg.graine || cfg.jour));
     var OBJ = cfg.objectif || 5;
     var nomLui = cfg.copain || 'Axel';
     var mo = new AV.Monde({

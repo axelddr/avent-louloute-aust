@@ -149,7 +149,7 @@ window.AV = window.AV || {};
 
   AV.biomes = AV.biomes || {};
   AV.biomes.piscine = function (cfg) {
-    var rng = AV.rng(2424 + cfg.jour);
+    var rng = AV.rng(2424 + (cfg.graine || cfg.jour));
     var nomLui = cfg.copain || 'Axel', nomElle = cfg.copine || 'Océane';
     var mo = new AV.Monde({
       rayon: 30, hauteur: H, surface: 'pave', ciel: CIEL, brouillard: [60, 320],

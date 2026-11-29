@@ -249,7 +249,7 @@ window.AV = window.AV || {};
 
   // =====================================================================
   AV.biomes.comedie = function (cfg) {
-    var rng = AV.rng(2111 + cfg.jour);
+    var rng = AV.rng(2111 + (cfg.graine || cfg.jour));
     var nomLui = cfg.copain || 'Axel', nomElle = cfg.copine || 'Océane';
     var mo = new AV.Monde({
       rayon: 60, hauteur: function () { return 0; }, surface: 'pave', ciel: CIEL, brouillard: [70, 300],
@@ -611,7 +611,7 @@ window.AV = window.AV || {};
     if (premiereVideo) video.src = premiereVideo;
     var img = document.createElement('img'); img.style.opacity = '0'; img.alt = '';
     var vide = document.createElement('div'); vide.className = 'c21-vide'; vide.style.display = 'none';
-    vide.innerHTML = '✨ ' + nomElle + ' & ' + nomLui + ' ✨<small>Ajoute vos vidéos dans media/j21/<br>(jours.js → jour 21 → medias)</small>';
+    vide.innerHTML = '✨ ' + nomElle + ' & ' + nomLui + ' ✨<small>Bientôt nos vidéos ici… ❤</small>';
     var voile = document.createElement('div'); voile.className = 'c21-voile';
     contenu.appendChild(video); contenu.appendChild(img); contenu.appendChild(vide); contenu.appendChild(voile);
     var cadreH = document.createElement('div'); cadreH.className = 'c21-cadre'; ecran.appendChild(cadreH);

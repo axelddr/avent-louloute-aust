@@ -84,7 +84,7 @@ window.AV = window.AV || {};
 
   AV.biomes = AV.biomes || {};
   AV.biomes.chambre_oce = function (cfg) {
-    var rng = AV.rng(1717 + cfg.jour);
+    var rng = AV.rng(1717 + (cfg.graine || cfg.jour));
     var nomElle = cfg.copine || 'Océ', nom = cfg.nom || 'Charlie';
     var mo = new AV.Monde({
       rayon: 9.5, hauteur: H, surface: 'bois', ciel: CIEL, brouillard: [30, 160],

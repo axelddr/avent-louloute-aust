@@ -235,7 +235,7 @@ window.AV = window.AV || {};
 
   // =====================================================================
   AV.biomes.hortus = function (cfg) {
-    var rng = AV.rng(8008 + cfg.jour);
+    var rng = AV.rng(8008 + (cfg.graine || cfg.jour));
     var nomLui = cfg.copain || 'Axel';
     var mo = new AV.Monde({
       rayon: 9999, hauteur: H, surface: 'herbe', ciel: CIEL, brouillard: [350, 5200],
