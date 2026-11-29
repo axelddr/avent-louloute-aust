@@ -698,7 +698,7 @@ window.AV = window.AV || {};
       var p = video.play();
       if (p && p.catch) p.catch(function (err) {
         if (!filmEnCours) return;
-        if (err && err.name === 'NotAllowedError') { video.muted = true; besoinSon = true; var p2 = video.play(); if (p2 && p2.catch) p2.catch(function () { sansVideo(); }); }
+        if (err && err.name === 'NotAllowedError') { video.muted = true; besoinSon = true; var p2 = video.play(); if (p2 && p2.catch) p2.catch(function () { if (!filmEnCours) return; if (video.youtube) { besoinSon = false; video.muted = false; } else sansVideo(); }); } // YouTube : le lecteur reste affiché, on le touche pour lancer
         else { videoKO = true; sansVideo(); }
       });
     }

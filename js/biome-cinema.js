@@ -448,7 +448,7 @@ window.AV = window.AV || {};
     poussiere.frustumCulled = false; poussiere.visible = false; G.add(poussiere);
 
     // ---------- Vidéo (calque HTML aligné sur l'écran 3D) ----------
-    var calque = null, btnGrand = null, video = null, lecteurs = [], iV = 0, videoKO = !fichier, filmEnCours = false, besoinSon = false, deverrouille = false;
+    var calque = null, btnGrand = null, video = null, lecteurs = [], iV = 0, videoKO = !fichier, filmEnCours = false, besoinSon = false, deverrouille = false, attenteTouche = false;
     if (fichier) {
       calque = document.createElement('div');
       calque.style.cssText = 'position:fixed;z-index:1;pointer-events:none;background:#000;opacity:0;transition:opacity 1.2s;display:none;overflow:hidden;box-shadow:0 0 70px 14px rgba(210,225,255,.22)';
@@ -461,7 +461,9 @@ window.AV = window.AV || {};
         v.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border-radius:0;object-fit:contain;display:block;background:#000;visibility:' + (k ? 'hidden' : 'visible');
         v.addEventListener('error', function () { if (k === iV) { videoKO = true; if (filmEnCours) sansVideo(); } });
         v.addEventListener('ended', function () { if (filmEnCours && k === iV) suivant(); });
-        v.addEventListener('playing', function () { if (k === iV) { v.style.visibility = 'visible'; lecteurs.forEach(function (w, j) { if (j < k) w.style.visibility = 'hidden'; }); } });
+        v.addEventListener('playing', function () {
+          if (k === iV && attenteTouche && filmEnCours && scen) { attenteTouche = false; scen.ctx.cinema(scen.cine = { pos: CAM_SEANCE.pos, cible: CAM_SEANCE.cible, vitesse: 1.2, texte: '🎬 Bonne séance ! · ✋ Quitter la séance', quitter: finFilm }); }
+          if (k === iV) { v.style.visibility = 'visible'; lecteurs.forEach(function (w, j) { if (j < k) w.style.visibility = 'hidden'; }); } });
         calque.appendChild(v.el || v); lecteurs.push(v);
       });
       video = lecteurs[0];
@@ -532,7 +534,12 @@ window.AV = window.AV || {};
         if (err && err.name === 'NotAllowedError') {
           // lecture avec le son refusée : on lance sans le son, un toucher l'activera
           v.muted = true; besoinSon = true;
-          var p2 = v.play(); if (p2 && p2.catch) p2.catch(function () { sansVideo(); });
+          var p2 = v.play(); if (p2 && p2.catch) p2.catch(function () {
+            if (!filmEnCours || v !== video) return;
+            // YouTube : le lecteur reste affiché, un toucher sur la vidéo la lance
+            if (v.youtube) besoinSon = false, attenteTouche = true, v.muted = false, scen.ctx.cinema(scen.cine = { pos: CAM_SEANCE.pos, cible: CAM_SEANCE.cible, vitesse: 1.2, texte: '▶ Touche la vidéo pour lancer le film · ✋ Quitter', quitter: finFilm });
+            else sansVideo();
+          });
           scen.ctx.cinema(scen.cine = { pos: CAM_SEANCE.pos, cible: CAM_SEANCE.cible, vitesse: 1.2, texte: '🔊 Touche l\'écran pour avoir le son · ✋ Quitter', quitter: finFilm });
         } else { videoKO = true; sansVideo(); }
       });

@@ -510,10 +510,15 @@ window.AV = window.AV || {};
       play: function () {
         return new Promise(function (ok, ko) {
           if (attentePlay) attentePlay.ko({ name: 'AbortError' });
-          var fini = false, minuteur = setTimeout(function () { if (fini) return; fini = true; attentePlay = null; ko({ name: 'NotAllowedError' }); }, 3000);
+          var fini = false, minuteur = null;
           attentePlay = { ok: function () { if (fini) return; fini = true; clearTimeout(minuteur); attentePlay = null; ok(); },
                           ko: function (e) { if (fini) return; fini = true; clearTimeout(minuteur); attentePlay = null; ko(e); } };
-          quandPret(function () { try { if (muet) lect.mute(); else lect.unMute(); lect.playVideo(); } catch (e) { } });
+          // le délai ne court qu'une fois le lecteur prêt (sur iPad, YouTube peut mettre plusieurs secondes à charger)
+          quandPret(function () {
+            if (fini) return;
+            minuteur = setTimeout(function () { if (attentePlay) attentePlay.ko({ name: 'NotAllowedError' }); }, muet ? 6000 : 2500);
+            try { if (muet) lect.mute(); else lect.unMute(); lect.playVideo(); } catch (e) { }
+          });
           if (etat === 1) attentePlay.ok();
         });
       },
@@ -529,6 +534,7 @@ window.AV = window.AV || {};
           onStateChange: function (e) {
             etat = e.data;
             if (e.data === 1) { if (attentePlay) attentePlay.ok(); emettre('playing'); }
+            else if (e.data === 2 && attentePlay && !muet) attentePlay.ko({ name: 'NotAllowedError' }); // son refusé : YouTube s'est remis en pause
             else if (e.data === 0) emettre('ended');
           },
           onError: function () { if (attentePlay) attentePlay.ko({ name: 'Erreur' }); emettre('error'); }
