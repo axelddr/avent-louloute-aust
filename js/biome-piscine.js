@@ -17,12 +17,12 @@ window.AV = window.AV || {};
   var OUV = { x0: -3.6, x1: 3.6, h: 2.5 };                    // la grande ouverture
   var BAR = { x0: -2.3, x1: 2.3, z: -6.85, p: 0.55, h: 1.05 }; // le bar en mosaïque bleue = les platines de Loïs
   var DECK = { x0: -10.5, x1: 12.5, z0: -6.4, z1: 6.6 };      // la plage de la piscine (travertin)
-  var GAZON = { x0: 5.6, x1: 12.5, z0: -12, z1: -6.4 };       // le gazon du daybed, à l'est du pool house
+  var GAZON = { x0: -12.5, x1: -5.6, z0: -12, z1: -6.4 };     // le gazon du daybed, à gauche (ouest) du pool house
   var E1 = { x: -1.5, z: 1.8, a: 4.6, b: 3.0 }, E2 = { x: 3.6, z: 2.6, a: 3.0, b: 2.3 }; // la piscine = 2 ellipses
-  var DAYBED = { x: 8.9, z: -9.2 };
+  var DAYBED = { x: -8.9, z: -9.2 };
   var PALM = { x: -8.5, z: 2.0 };
   var PARASOL = { x: 8.0, z: 4.6 };
-  var STATION = { x: -7.4, z: -7.6 };                          // le bar à cocktails (chariot en teck, à l'ouest du pool house)
+  var STATION = { x: 7.4, z: -7.6 };                           // le bar à cocktails (chariot en teck, à droite / est du pool house)
   var DJ = { x: -0.9, z: -7.75 };                              // la place d'Océane aux platines (à côté de Loïs)
 
   function lisse(a, b, v) { var t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); }
@@ -37,8 +37,8 @@ window.AV = window.AV || {};
     // dans le pool house (on passe derrière le bar par les côtés de l'ouverture)
     if (z < PH.z1 + 0.1) {
       if (dansRect(x, z, { x0: PH.x0 + 0.45, x1: PH.x1 - 0.45, z0: PH.z0 + 0.45, z1: PH.z1 + 0.2 })) return z > PH.z1 - 0.3 ? (x > OUV.x0 + m && x < OUV.x1 - m) : true;
-      return dansRect(x, z, { x0: GAZON.x0 + 0.2, x1: GAZON.x1 - m, z0: GAZON.z0 + 0.6, z1: GAZON.z1 + 0.2 }) ||
-             dansRect(x, z, { x0: DECK.x0 + m, x1: PH.x0 - 0.2, z0: -9.2, z1: DECK.z0 + 0.2 }); // le coin du bar à cocktails
+      return dansRect(x, z, { x0: GAZON.x0 + m, x1: GAZON.x1 - 0.2, z0: GAZON.z0 + 0.6, z1: GAZON.z1 + 0.2 }) ||
+             dansRect(x, z, { x0: PH.x1 + 0.2, x1: DECK.x1 - m, z0: -9.2, z1: DECK.z0 + 0.2 }); // le coin du bar à cocktails
     }
     return dansRect(x, z, { x0: DECK.x0 + m, x1: DECK.x1 - m, z0: DECK.z0 - 0.2, z1: DECK.z1 - 0.45 });
   }
@@ -168,8 +168,9 @@ window.AV = window.AV || {};
 
     // ---------- Terrain : la propriété à plat, la pente vers la vallée au sud, les collines boisées au loin ----------
     var PROPRIO = { x0: -40, x1: 30, z0: -13, z1: 7 }; // le sol proche est dessiné à part (avec le trou de la piscine)
+    var JARDIN = { x0: -40, x1: -3, z0: 7, z1: 26 };    // le jardin de la maison, en face du pool house (de l'autre côté de la piscine)
     function hTerrain(x, z) {
-      if (dansRect(x, z, PROPRIO)) return -3;
+      if (dansRect(x, z, PROPRIO) || dansRect(x, z, JARDIN)) return -3;
       var dP = Math.max(0, z - 7) + Math.max(0, x - 18) * 0.6 + Math.max(0, -26 - x) * 0.6;
       var bas = -Math.min(1, dP / 18) * 9;
       var r = Math.sqrt(x * x + z * z), coll = lisse(120, 260, r) * (34 + 22 * Math.sin(Math.atan2(z, x) * 3.3) + 10 * Math.sin(x * 0.02 + z * 0.015));
@@ -184,8 +185,8 @@ window.AV = window.AV || {};
     });
     G.add(ter);
     // pins parasols et chênes verts autour de la propriété, et toute une forêt sur les pentes
-    var pins = [[-12, -16, 1.15], [9, -18, 1.25], [17, -12, 1.1], [16, 9, 1.0], [-14, 12, 1.2], [15, 24, 0.9], [-30, -6, 1.3], [24, -2, 1.0], [-4, -22, 1.2], [20, 18, 1.1]];
-    pins.forEach(function (p) { var m = pinParasol(p[2], rng); m.position.set(p[0], hTerrain(p[0], p[1]), p[1]); G.add(m); });
+    var pins = [[-12, -16, 1.15], [9, -18, 1.25], [17, -12, 1.1], [16, 9, 1.0], [-5, 23, 1.2], [15, 24, 0.9], [-30, -6, 1.3], [24, -2, 1.0], [-4, -22, 1.2], [20, 18, 1.1]];
+    pins.forEach(function (p) { var m = pinParasol(p[2], rng); m.position.set(p[0], hTerrain(p[0], p[1]) < -2.9 ? 0 : hTerrain(p[0], p[1]), p[1]); G.add(m); });
     var Fb = new AV.Fusion();
     for (var i = 0; i < 220; i++) {
       var a = rng() * Math.PI * 2, d = 26 + rng() * 140, bx = Math.cos(a) * d, bz = Math.sin(a) * d;
@@ -263,7 +264,10 @@ window.AV = window.AV || {};
       var m = new THREE.Mesh(new THREE.BoxGeometry(l, h, ep || 0.4), new THREE.MeshLambertMaterial({ map: t }));
       m.position.set(x, y, z); m.rotation.y = ry || 0; m.castShadow = true; m.receiveShadow = true; G.add(m); return m;
     }
-    murPierre(PROPRIO.x1 - PROPRIO.x0, 5, (PROPRIO.x0 + PROPRIO.x1) / 2, -2.5, PROPRIO.z1, 0, 0.5);
+    murPierre(PROPRIO.x1 - JARDIN.x1, 5, (JARDIN.x1 + PROPRIO.x1) / 2, -2.5, PROPRIO.z1, 0, 0.5); // au bord de la vallée (sud-est)
+    var solJ = bm(JARDIN.x1 - JARDIN.x0, 0.04, JARDIN.z1 - JARDIN.z0, '#6f7a42', (JARDIN.x0 + JARDIN.x1) / 2, -0.05, (JARDIN.z0 + JARDIN.z1) / 2); solJ.castShadow = false; G.add(solJ);
+    murPierre(JARDIN.z1 - JARDIN.z0, 5, JARDIN.x1, -2.5, (JARDIN.z0 + JARDIN.z1) / 2, Math.PI / 2, 0.5);
+    murPierre(JARDIN.x1 - JARDIN.x0, 5, (JARDIN.x0 + JARDIN.x1) / 2, -2.5, JARDIN.z1, 0, 0.5);
     murPierre(PROPRIO.x1 - PROPRIO.x0, 2.2, (PROPRIO.x0 + PROPRIO.x1) / 2, -0.2, PROPRIO.z0 - 0.2, 0, 0.5); // la terrasse du haut
     // muret de pierre sèche à l'est de la piscine, avec des massifs (bougainvillier) dessus
     murPierre(DECK.z1 - DECK.z0, 1.1, DECK.x1 + 0.25, 0.55, (DECK.z0 + DECK.z1) / 2, Math.PI / 2, 0.5);
@@ -358,22 +362,23 @@ window.AV = window.AV || {};
     colRect(col, STATION.x, STATION.z, 0.9, 0.42);
     var panneauSt = AV.texteSprite('🍹 Cocktails', { fond: 'rgba(27,35,64,.85)', largeur: 2.0, echelle: 0.3, couleur: '#ffe08a' }); panneauSt.position.set(STATION.x, 2.0, STATION.z); G.add(panneauSt);
 
-    // ---------- La maison des parents : crépi saumon, tuiles, volets blancs (à l'ouest, face à la piscine) ----------
-    var MA = { x0: -24, x1: -12.6, z0: -8, z1: 7.5 }, matFen = new THREE.MeshLambertMaterial({ color: '#2a3550', emissive: '#ffcf8a', emissiveIntensity: 0 });
-    var Mh = new AV.Fusion();
-    boite(Mh, MA.x1 - MA.x0, 6.2, MA.z1 - MA.z0, '#dc9a7c', (MA.x0 + MA.x1) / 2, 3.1, (MA.z0 + MA.z1) / 2);
-    boite(Mh, MA.x1 - MA.x0 + 0.1, 0.18, MA.z1 - MA.z0 + 0.1, '#e8d8c4', (MA.x0 + MA.x1) / 2, 3.05, (MA.z0 + MA.z1) / 2); // bandeau
-    boite(Mh, 8, 3.4, 6, '#d48e70', -19, 1.7, 10.5); // l'aile basse
-    boite(Mh, 2.6, 0.15, 1.1, '#e8d8c4', MA.x1 + 0.5, 3.2, 0.2); // le balcon
-    for (var bb = 0; bb < 9; bb++) boite(Mh, 0.05, 0.9, 0.05, '#f4f1ec', MA.x1 + 1.0, 3.7, -1.0 + bb * 0.3);
-    boite(Mh, 0.05, 0.06, 2.6, '#f4f1ec', MA.x1 + 1.0, 4.15, 0.2);
-    var fenetres = [[-4.5, 0.3, 1.3], [0.2, 0.0, 2.4], [4.8, 0.3, 1.3], [-4.5, 3.6, 1.2], [0.2, 3.4, 1.6], [4.8, 3.6, 1.2], [9.5, 0.5, 1.2]];
+    // ---------- La maison des parents : crépi saumon, tuiles, volets blancs (en face du pool house, de l'autre côté de la piscine) ----------
+    var MA = { x0: -23, x1: -8.5, z0: 11, z1: 20 }, matFen = new THREE.MeshLambertMaterial({ color: '#2a3550', emissive: '#ffcf8a', emissiveIntensity: 0 });
+    var mxC = (MA.x0 + MA.x1) / 2, Mh = new AV.Fusion();
+    boite(Mh, MA.x1 - MA.x0, 6.2, MA.z1 - MA.z0, '#dc9a7c', mxC, 3.1, (MA.z0 + MA.z1) / 2);
+    boite(Mh, MA.x1 - MA.x0 + 0.1, 0.18, MA.z1 - MA.z0 + 0.1, '#e8d8c4', mxC, 3.05, (MA.z0 + MA.z1) / 2); // bandeau
+    boite(Mh, 7, 3.4, 7, '#d48e70', -27, 1.7, 15.5); // l'aile basse
+    boite(Mh, 2.6, 0.15, 1.1, '#e8d8c4', mxC + 0.2, 3.2, MA.z0 - 0.5); // le balcon
+    for (var bb = 0; bb < 9; bb++) boite(Mh, 0.05, 0.9, 0.05, '#f4f1ec', mxC - 1.0 + bb * 0.3, 3.7, MA.z0 - 1.0);
+    boite(Mh, 2.6, 0.06, 0.05, '#f4f1ec', mxC + 0.2, 4.15, MA.z0 - 1.0);
+    boite(Mh, 6, 0.08, 3, '#d8c6a4', mxC, 0.02, MA.z0 - 1.6); // la terrasse devant la maison
+    var fenetres = [[-4.5, 0.3, 1.3], [0.2, 0.0, 2.4], [4.8, 0.3, 1.3], [-4.5, 3.6, 1.2], [0.2, 3.4, 1.6], [4.8, 3.6, 1.2]];
     var Fv = new AV.Fusion();
     fenetres.forEach(function (f) {
-      var hF = f[1] < 1 ? 2.3 : 1.7, z = f[0];
-      boite(Mh, 0.12, hF + 0.16, f[2] + 0.16, '#f4f1ec', MA.x1 + 0.03, f[1] + hF / 2 + 0.2, z);
-      boite(Fv, 0.06, hF, f[2], '#ffffff', MA.x1 + 0.08, f[1] + hF / 2 + 0.2, z);
-      [-1, 1].forEach(function (s) { boite(Mh, 0.06, hF, f[2] * 0.5, '#f1ede6', MA.x1 + 0.1, f[1] + hF / 2 + 0.2, z + s * (f[2] * 0.75 + 0.05)); }); // volets ouverts
+      var hF = f[1] < 1 ? 2.3 : 1.7, x = mxC + f[0];
+      boite(Mh, f[2] + 0.16, hF + 0.16, 0.12, '#f4f1ec', x, f[1] + hF / 2 + 0.2, MA.z0 - 0.03);
+      boite(Fv, f[2], hF, 0.06, '#ffffff', x, f[1] + hF / 2 + 0.2, MA.z0 - 0.08);
+      [-1, 1].forEach(function (s) { boite(Mh, f[2] * 0.5, hF, 0.06, '#f1ede6', x + s * (f[2] * 0.75 + 0.05), f[1] + hF / 2 + 0.2, MA.z0 - 0.1); }); // volets ouverts
     });
     var maison = Mh.maille(); maison.castShadow = true; maison.receiveShadow = true; G.add(maison);
     var vitres = Fv.maille(matFen); G.add(vitres);
@@ -382,8 +387,8 @@ window.AV = window.AV || {};
       var g = new THREE.ConeGeometry(Math.SQRT1_2, 1, 4, 1); g.rotateY(Math.PI / 4);
       var m = new THREE.Mesh(AV.facettes(g), AV.mat('#b85c3c')); m.scale.set(l + 0.9, h, p + 0.9); m.position.set(x, y + h / 2, z); m.castShadow = true; G.add(m);
     }
-    toitTuiles((MA.x0 + MA.x1) / 2, 6.2, (MA.z0 + MA.z1) / 2, MA.x1 - MA.x0, MA.z1 - MA.z0, 2.4);
-    toitTuiles(-19, 3.4, 10.5, 8, 6, 1.4);
+    toitTuiles(mxC, 6.2, (MA.z0 + MA.z1) / 2, MA.x1 - MA.x0, MA.z1 - MA.z0, 2.4);
+    toitTuiles(-27, 3.4, 15.5, 7, 7, 1.4);
     // la maison voisine, de l'autre côté de la haie
     var vois = bm(9, 6, 8, '#e6ad84', 22, 3, -16); G.add(vois); toitTuiles(22, 6, -16, 9, 8, 2.2);
 
@@ -397,10 +402,11 @@ window.AV = window.AV || {};
     boite(D, 2.4, 0.3, 2.4, '#b9734a', DAYBED.x, 0.15, DAYBED.z); // le socle
     for (var ra = 0; ra < 8; ra++) boite(D, 2.3, 0.2, 0.29, ra % 2 ? '#e9e6e0' : '#7d838c', DAYBED.x, 0.4, dz0 + 0.2 + ra * 0.29); // matelas rayé
     boite(D, 0.6, 0.25, 0.4, '#f4f1ec', DAYBED.x - 0.6, 0.62, dz0 + 0.35); boite(D, 0.6, 0.25, 0.4, '#5a6068', DAYBED.x + 0.3, 0.62, dz0 + 0.35);
-    cyl(D, 0.3, 0.26, 0.75, '#f4f1ec', 6.4, 0.38, -11.2, 12); buisson(D, 6.4, 0.75, -11.2, 0.6, '#4f8a3a'); // pot blanc + plante
-    cyl(D, 0.3, 0.3, 0.45, '#e9e6e0', 7.0, 0.22, -7.3, 10); // petite table blanche ajourée
+    var POT = { x: DAYBED.x + 2.5, z: -11.2 }, TABLEB = { x: DAYBED.x + 1.9, z: -7.3 };
+    cyl(D, 0.3, 0.26, 0.75, '#f4f1ec', POT.x, 0.38, POT.z, 12); buisson(D, POT.x, 0.75, POT.z, 0.6, '#4f8a3a'); // pot blanc + plante
+    cyl(D, 0.3, 0.3, 0.45, '#e9e6e0', TABLEB.x, 0.22, TABLEB.z, 10); // petite table blanche ajourée
     var dayb = D.maille(); dayb.castShadow = true; dayb.receiveShadow = true; G.add(dayb);
-    colRect(col, DAYBED.x, DAYBED.z, 1.3, 1.3); col.push({ x: 6.4, z: -11.2, r: 0.4 }); col.push({ x: 7.0, z: -7.3, r: 0.35 });
+    colRect(col, DAYBED.x, DAYBED.z, 1.3, 1.3); col.push({ x: POT.x, z: POT.z, r: 0.4 }); col.push({ x: TABLEB.x, z: TABLEB.z, r: 0.35 });
     var rideaux = [];
     [[dx0, dz1, 0], [dx1, dz1, 0], [dx0, dz0, 1], [dx1, dz0, 1]].forEach(function (c, i) {
       var r = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 2.3, 1, 6), new THREE.MeshLambertMaterial({ color: '#fbfaf6', transparent: true, opacity: 0.88, side: THREE.DoubleSide }));
@@ -455,7 +461,7 @@ window.AV = window.AV || {};
     guirlande([PH.x0 - 0.2, 3.1, PH.z1 + 0.4], [PALM.x, 3.6, PALM.z], 14, 0.6);
     guirlande([PH.x1 + 0.2, 3.1, PH.z1 + 0.4], [PARASOL.x, 2.5, PARASOL.z], 18, 0.7);
     guirlande([PALM.x, 3.5, PALM.z], [PARASOL.x, 2.45, PARASOL.z], 26, 1.1);
-    guirlande([dx0, 2.45, dz1], [PH.x1 + 0.2, 3.1, PH.z1 + 0.4], 8, 0.35);
+    guirlande([dx1, 2.45, dz1], [PH.x0 - 0.2, 3.1, PH.z1 + 0.4], 8, 0.35);
     var gGeo = new THREE.BufferGeometry(); gGeo.setAttribute('position', new THREE.Float32BufferAttribute(gPts, 3));
     var ampoules = new THREE.Points(gGeo, new THREE.PointsMaterial({ color: '#ffd890', size: 0.28, map: AV.textureRonde(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.5 }));
     G.add(ampoules);
@@ -598,6 +604,7 @@ window.AV = window.AV || {};
         } else lAng = AV.angleLerp(lAng, Math.atan2(dx, dz), Math.min(1, dt * 3));
       } else {
         var fx = luiFixe.x - lP.x, fz = luiFixe.z - lP.z, fd = Math.sqrt(fx * fx + fz * fz);
+        if (fd <= 0.08 && luiFixe.suite) { luiFixe = luiFixe.suite; fx = luiFixe.x - lP.x; fz = luiFixe.z - lP.z; fd = Math.sqrt(fx * fx + fz * fz); }
         if (fd > 0.08 && luiFixe.marche) { v = Math.min(3.2, fd * 3); lP.x += fx / fd * Math.min(fd, v * dt); lP.z += fz / fd * Math.min(fd, v * dt); lAng = AV.angleLerp(lAng, Math.atan2(fx, fz), Math.min(1, dt * 8)); }
         else { lP.x = luiFixe.x; lP.z = luiFixe.z; lAng = AV.angleLerp(lAng, luiFixe.a, Math.min(1, dt * 4)); }
       }
@@ -653,7 +660,7 @@ window.AV = window.AV || {};
         var r = RECETTES[p.f.cocktail];
         pDit(p, (p.f.commande || 'Tu me ferais un ' + r.nom + ' ? 😍') + ' <i>(' + r.emoji + ' ' + r.nom + ' → bar à cocktails)</i>', 5.5);
         AV.audio.ping(1.2);
-        if (!aide.commande) { aide.commande = true; setTimeout(function () { if (phase === 'cocktails' && !porte) luiDit('Le bar à cocktails, c\'est le chariot en bois, à gauche du pool house 🍹', 4.5); }, 5800); }
+        if (!aide.commande) { aide.commande = true; setTimeout(function () { if (phase === 'cocktails' && !porte) luiDit('Le bar à cocktails, c\'est le chariot en bois, à droite du pool house 🍹', 4.5); }, 5800); }
         return;
       }
       if (p.commande === 'attente' && porte && porte.pour === p) { servir(p); return; }
@@ -814,9 +821,8 @@ window.AV = window.AV || {};
     function seuil() { return !R ? 7 : R.essai > 4 ? 0 : R.essai > 2 ? 3 : R.essai > 1 ? 5 : 7; } // de plus en plus indulgent : jamais bloquée
     function prendrePlatines() {
       if (phase !== 'dj') return;
-      phase = 'platines'; sousTitre();
-      mo.interactifs = [];
-      mo.pilote = piloteDJ;
+      phase = 'platines'; sousTitre(); camSaut = true;
+      mo.pilote = piloteDJ; // (l'interactif « proche » reste : il se met de côté tout seul pendant les platines)
       rui.style.display = 'block'; rBtn.textContent = '▶'; rTxt.textContent = '✋ Lance la montée quand tu es prête !'; rPts.textContent = '';
       if (loisP) pDit(loisP, 'Quand ça monte, tape sur chaque temps (✋)… et au bout : DROP ! 🔥', 5);
     }
@@ -905,7 +911,7 @@ window.AV = window.AV || {};
       });
     }
     // la caméra des platines : depuis le fond du pool house, on voit Océane, le bar, la piscine et le ciel (comme sur les photos)
-    var vCam = new THREE.Vector3(), vVise = new THREE.Vector3();
+    var vCam = new THREE.Vector3(), vVise = new THREE.Vector3(), camSaut = false;
     function piloteDJ(dt, e, appui, J, camera, o) {
       J.position.set(DJ.x, 0, DJ.z); J.angle = 0; J.groupe.rotation.y = 0;
       J.ombre.position.set(DJ.x, 0.03, DJ.z);
@@ -924,7 +930,8 @@ window.AV = window.AV || {};
         camera.position.lerp(vCam, Math.min(1, dt * (tPhase < 1 ? 6 : 2)));
       } else { // de trois quarts, depuis le fond du pool house : Océane et Loïs aux platines, la piscine devant
         vCam.set(DJ.x + 1.5, 2.6, -10.9); vVise.set(0.2, 0.5, 4);
-        camera.position.lerp(vCam, Math.min(1, dt * 3));
+        if (camSaut) { camera.position.copy(vCam); camSaut = false; } // directement à sa place (sinon elle traverse le toit)
+        else camera.position.lerp(vCam, Math.min(1, dt * 3));
       }
       camera.lookAt(vVise);
     }
@@ -936,7 +943,9 @@ window.AV = window.AV || {};
       phase = 'apres'; sousTitre(); lasers.visible = false; luiDanse = false;
       mo.pilote = null;
       if (AV.jeu) { AV.jeu.placer(0.4, -5.2, 0); AV.jeu.camera(0.5, 0.42, 8); }
-      luiFixe = { x: SIT.x + 0.38, z: SIT.z - 0.9, a: 0, marche: true };
+      // il fait le tour de la piscine par la droite (pas de marche sur l'eau !)
+      function etape(x, z, suite) { return { x: x, z: z, a: 0, marche: true, suite: suite }; }
+      luiFixe = etape(7.6, -4.4, etape(7.4, 2.6, etape(5.5, 5.9, etape(SIT.x + 0.38, SIT.z - 1.3))));
       AV.audio.trance('plein');
       luiDit('Viens… j\'ai encore un truc à te montrer, au bord de la terrasse ✨', 5);
     }
