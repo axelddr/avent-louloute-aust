@@ -47,10 +47,14 @@ window.AV = window.AV || {};
   function sauver() { try { localStorage.setItem('av_progression', JSON.stringify(progression)); } catch (e) { } }
   function nbTrouves() { var n = 0; for (var k in progression.jours) if (progression.jours[k]) n++; return n; }
 
-  function debloque(n) { return TEST || new Date() >= new Date(CONFIG.annee, 11, n); }
+  // Les portes s'ouvrent à minuit à l'heure de Perth (UTC+8, pas d'heure d'été), quel que soit le réglage de l'appareil.
+  // CONFIG.fuseau = décalage en heures par rapport à l'heure universelle (8 pour Perth).
+  var FUSEAU = (window.CONFIG && typeof window.CONFIG.fuseau === 'number') ? window.CONFIG.fuseau : 8;
+  function ouverture(n) { return Date.UTC(CONFIG.annee, 11, n) - FUSEAU * 3600000; } // minuit le n décembre, heure de Perth
+  function debloque(n) { return TEST || Date.now() >= ouverture(n); }
   function aujourdhui() {
-    var d = new Date();
-    return (d.getFullYear() === CONFIG.annee && d.getMonth() === 11 && d.getDate() <= 24) ? d.getDate() : 0;
+    var d = new Date(Date.now() + FUSEAU * 3600000); // la date « à Perth », lue en UTC
+    return (d.getUTCFullYear() === CONFIG.annee && d.getUTCMonth() === 11 && d.getUTCDate() <= 24) ? d.getUTCDate() : 0;
   }
   function etats() {
     var r = [], a = aujourdhui();
@@ -132,7 +136,7 @@ window.AV = window.AV || {};
     }
     var a2 = aujourdhui(), n = nbTrouves(), s = (m.meteo ? m.meteo + ' · ' : '') + '⭐ ' + n + ' / 24 portes ouvertes';
     if (a2 && !progression.jours[a2]) s += ' · Aujourd\'hui : porte ' + a2 + ' ✨ suis la lumière';
-    else if (!TEST && new Date() < new Date(CONFIG.annee, 11, 1)) s += ' · Rendez-vous le 1er décembre !';
+    else if (!TEST && Date.now() < ouverture(1)) s += ' · Rendez-vous le 1er décembre !';
     titreHud(CONFIG.titre, s);
     $('btn-village').classList.add('cache');
   }

@@ -33,6 +33,7 @@
 
 window.CONFIG = {
   annee: 2026,
+  fuseau: 8,            // les portes s'ouvrent à minuit heure de Perth (UTC+8)
   test: true,           // ⚠ MODE TEST : tous les jours sont ouverts. Remettre à false avant le 1er décembre !
   titre: "Louloute's Advent Calendar",
   sousTitre: "Un calendrier de l'Avent rien que pour toi",
