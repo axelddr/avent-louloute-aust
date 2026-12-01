@@ -96,7 +96,21 @@ window.AV = window.AV || {};
         }
         var t = el('div', 'carte-mot', echapper(s.texte || 'Surprise !'));
         t.style.marginTop = '14px';
+        if (s.signature) t.appendChild(el('div', 'signature', echapper(s.signature)));
         r.appendChild(t);
+        // boutons optionnels : guide PDF (s.pdf) et vidéo (s.lien)
+        if (s.pdf || s.lien) {
+          var bar = el('div'); bar.style.cssText = 'display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px';
+          function lienBouton(txt, href, fond) {
+            var a = el('a', '', txt); a.href = href; a.target = '_blank'; a.rel = 'noopener';
+            a.style.cssText = 'display:inline-block;text-decoration:none;border-radius:999px;padding:11px 18px;font:800 16px Nunito,sans-serif;color:#fff;background:' + fond;
+            a.onclick = function (e) { e.stopPropagation(); AV.audio.clic(); };
+            bar.appendChild(a);
+          }
+          if (s.pdf) lienBouton(s.pdfTexte || '📄 Ouvrir le guide', s.pdf, '#d63d35');
+          if (s.lien) lienBouton(s.lienTexte || '▶ Voir la vidéo', s.lien, '#3a3150');
+          r.appendChild(bar);
+        }
         z.appendChild(r);
       }, 650);
     };

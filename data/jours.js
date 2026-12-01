@@ -54,10 +54,13 @@ window.JOURS = [
   // Jour 2 : le practice du Golf du Pic Saint-Loup (Saint-Gély-du-Fesc).
   // ← → pour viser, puis ✋ trois fois : démarrer la jauge, choisir la puissance (repères colorés = distance de chaque cible),
   // arrêter l'aiguille dans le vert. Il faut faire atterrir une balle sur les 3 greens (50, 90 et 135 m).
-  // Ensuite il vient lui faire un gros câlin… et le petit mot ci-dessous s'ouvre.
+  // Ensuite il vient lui faire un gros câlin… et un cadeau s'ouvre : le guide origami « cœur avec un nœud » (PDF) + la vidéo.
   { jour: 2, graine: 7, titre: "Le practice du Pic Saint-Loup", sousTitre: "Trois cibles à toucher… ⛳",
     biome: "golf", copain: "Axel", copine: "Océane",
-    surprise: { type: "mot", texte: "Écris ici le petit mot qu'il te glisse 💌", signature: "— Moi ❤" } },
+    surprise: { type: "cadeau", fichiers: ["media/origami/coeur-noeud.jpg"],
+      texte: "Un cœur en papier à plier de tes mains, pour que tu aies toujours un peu du mien avec toi. Je t'aime ❤", signature: "— Moi ❤",
+      pdf: "media/origami/coeur-noeud-origami.pdf", pdfTexte: "📄 Le guide origami",
+      lien: "https://youtu.be/QATrySBwxpI", lienTexte: "▶ La vidéo" } },
 
   // Jour 3 : le sommet du Lagazuoi (Dolomites, 2752 m). On sort du téléphérique, il te suit partout.
   // Loulou, la mini loutre, a chipé un krapfen à la vitrine du refuge : la serveuse (sur la terrasse) montre les traces de sucre glace.

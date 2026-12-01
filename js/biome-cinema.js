@@ -462,7 +462,7 @@ window.AV = window.AV || {};
         v.addEventListener('error', function () { if (k === iV) { videoKO = true; if (filmEnCours) sansVideo(); } });
         v.addEventListener('ended', function () { if (filmEnCours && k === iV) suivant(); });
         v.addEventListener('playing', function () {
-          if (k === iV && attenteTouche && filmEnCours && scen) { attenteTouche = false; scen.ctx.cinema(scen.cine = { pos: CAM_SEANCE.pos, cible: CAM_SEANCE.cible, vitesse: 1.2, texte: '🎬 Bonne séance ! · ✋ Quitter la séance', quitter: finFilm }); }
+          if (k === iV && attenteTouche && filmEnCours && scen) { attenteTouche = false; scen.ctx.cinema(scen.cine = { pos: CAM_SEANCE.pos, cible: CAM_SEANCE.cible, vitesse: 1.2, texte: '🎬 Bonne séance ! · ✋ Quitter la séance', quitter: quitterFilm }); }
           if (k === iV) { v.style.visibility = 'visible'; lecteurs.forEach(function (w, j) { if (j < k) w.style.visibility = 'hidden'; }); } });
         calque.appendChild(v.el || v); lecteurs.push(v);
       });
@@ -511,7 +511,7 @@ window.AV = window.AV || {};
       if (besoinSon) {
         besoinSon = false; video.muted = false;
         var p = video.play(); if (p && p.catch) p.catch(function () { });
-        if (scen) scen.ctx.cinema(scen.cine = { pos: CAM_SEANCE.pos, cible: CAM_SEANCE.cible, vitesse: 1.2, texte: '🎬 Bonne séance ! · ✋ Quitter la séance', quitter: finFilm });
+        if (scen) scen.ctx.cinema(scen.cine = { pos: CAM_SEANCE.pos, cible: CAM_SEANCE.cible, vitesse: 1.2, texte: '🎬 Bonne séance ! · ✋ Quitter la séance', quitter: quitterFilm });
       } else if (!deverrouille && !filmEnCours && !video.youtube) {
         // iPad : on « débloque » chaque lecteur pendant un geste pour pouvoir les lancer avec le son ensuite
         deverrouille = true;
@@ -537,10 +537,10 @@ window.AV = window.AV || {};
           var p2 = v.play(); if (p2 && p2.catch) p2.catch(function () {
             if (!filmEnCours || v !== video) return;
             // YouTube : le lecteur reste affiché, un toucher sur la vidéo la lance
-            if (v.youtube) besoinSon = false, attenteTouche = true, v.muted = false, scen.ctx.cinema(scen.cine = { pos: CAM_SEANCE.pos, cible: CAM_SEANCE.cible, vitesse: 1.2, texte: '▶ Touche la vidéo pour lancer le film · ✋ Quitter', quitter: finFilm });
+            if (v.youtube) besoinSon = false, attenteTouche = true, v.muted = false, scen.ctx.cinema(scen.cine = { pos: CAM_SEANCE.pos, cible: CAM_SEANCE.cible, vitesse: 1.2, texte: '▶ Touche la vidéo pour lancer le film · ✋ Quitter', quitter: quitterFilm });
             else sansVideo();
           });
-          scen.ctx.cinema(scen.cine = { pos: CAM_SEANCE.pos, cible: CAM_SEANCE.cible, vitesse: 1.2, texte: '🔊 Touche l\'écran pour avoir le son · ✋ Quitter', quitter: finFilm });
+          scen.ctx.cinema(scen.cine = { pos: CAM_SEANCE.pos, cible: CAM_SEANCE.cible, vitesse: 1.2, texte: '🔊 Touche l\'écran pour avoir le son · ✋ Quitter', quitter: quitterFilm });
         } else { videoKO = true; sansVideo(); }
       });
     }
@@ -585,6 +585,20 @@ window.AV = window.AV || {};
       if (calque) { calque.style.opacity = '0'; calque.style.display = 'none'; }
       etatEcran = 'sansvideo'; scen.tSans = 0;
       dessinSansVideo();
+    }
+    // ✋ pendant la séance : il faut appuyer une 2e fois (entre 0,7 et 4 s après) pour quitter,
+    // sinon un double appui réflexe coupait le film avant même qu'il commence
+    var TXT_CONF = '✋ Appuie encore une fois pour quitter le film';
+    function quitterFilm() {
+      if (!scen || scen.fini) return;
+      var now = performance.now(), dt = now - (scen.tQuit || -1e9);
+      if (dt > 700 && dt < 4000) { finFilm(); return; }
+      if (dt <= 700) return; // double appui trop rapide : ignoré
+      scen.tQuit = now;
+      var c = scen.cine; if (!c) return;
+      if (c.texte !== TXT_CONF) c.texteAvant = c.texte;
+      c.texte = TXT_CONF;
+      setTimeout(function () { if (c.texte === TXT_CONF) c.texte = c.texteAvant; }, 4000);
     }
     function finFilm() {
       if (!scen || scen.fini) return;
@@ -691,7 +705,7 @@ window.AV = window.AV || {};
         scen.etape = 2;
         if (assise) { m.pilote = null; assise.film = true; } else asseoir(true); // pour le film, elle est assise à côté d'Axel
         AV.audio.sourdine(true);
-        scen.ctx.cinema(scen.cine = { pos: CAM_SEANCE.pos, cible: CAM_SEANCE.cible, vitesse: 1.2, texte: '🎬 Bonne séance ! · ✋ Quitter la séance', quitter: finFilm });
+        scen.ctx.cinema(scen.cine = { pos: CAM_SEANCE.pos, cible: CAM_SEANCE.cible, vitesse: 1.2, texte: '🎬 Bonne séance ! · ✋ Quitter la séance', quitter: quitterFilm });
         etatEcran = 'compte'; ecran.material.color.set('#ffffff');
       }
       if (scen.etape === 2) {
