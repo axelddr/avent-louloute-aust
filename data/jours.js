@@ -58,7 +58,7 @@ window.JOURS = [
   { jour: 2, graine: 7, titre: "Le practice du Pic Saint-Loup", sousTitre: "Trois cibles à toucher… ⛳",
     biome: "golf", copain: "Axel", copine: "Océane",
     surprise: { type: "cadeau", fichiers: ["media/origami/coeur-noeud.jpg"],
-      texte: "Un cœur en papier à plier de tes mains, pour que tu aies toujours un peu du mien avec toi. Je t'aime ❤", signature: "— Moi ❤",
+      texte: "Hâte de retaper des balles avec l'experte du golf, je t'aime ❤", signature: "— Moi ❤",
       pdf: "media/origami/coeur-noeud-origami.pdf", pdfTexte: "📄 Le guide origami",
       lien: "https://youtu.be/QATrySBwxpI", lienTexte: "▶ La vidéo" } },
 
