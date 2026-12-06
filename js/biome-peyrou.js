@@ -292,10 +292,11 @@ window.AV = window.AV || {};
     var astres = new THREE.Group(); G.add(astres);
     var soleil = new THREE.Mesh(new THREE.SphereGeometry(RS, 24, 16), new THREE.MeshBasicMaterial({ color: '#fffbe8', fog: false }));
     soleil.position.copy(SOLEIL).multiplyScalar(DS); astres.add(soleil);
+    soleil.material.depthWrite = false; soleil.renderOrder = 1; // la Lune (dessinée après) le recouvre toujours entièrement : plus de scintillement au bord
     var lune = new THREE.Mesh(new THREE.SphereGeometry(RS * 1.03 * 690 / DS, 24, 16), new THREE.MeshBasicMaterial({ color: '#000000', fog: false }));
-    astres.add(lune);
-    var eblouit = AV.halo('#fff6d8', RS * 9); eblouit.material.fog = false; eblouit.position.copy(SOLEIL).multiplyScalar(680); astres.add(eblouit);
-    var eblouit2 = AV.halo('#ffc890', RS * 26); eblouit2.material.fog = false; eblouit2.material.opacity = 0.35; eblouit2.position.copy(SOLEIL).multiplyScalar(685); astres.add(eblouit2);
+    lune.renderOrder = 2; astres.add(lune);
+    var eblouit = AV.halo('#fff6d8', RS * 9); eblouit.material.fog = false; eblouit.position.copy(SOLEIL).multiplyScalar(722); astres.add(eblouit);
+    var eblouit2 = AV.halo('#ffc890', RS * 26); eblouit2.material.fog = false; eblouit2.material.opacity = 0.35; eblouit2.position.copy(SOLEIL).multiplyScalar(726); astres.add(eblouit2);
     var couronne = new THREE.Sprite(new THREE.SpriteMaterial({ map: textureCouronne(), transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, opacity: 0 }));
     couronne.scale.set(RS * 7.5, RS * 7.5, 1); couronne.position.copy(SOLEIL).multiplyScalar(705); astres.add(couronne);
     var diamant = AV.halo('#ffffff', RS * 3); diamant.material.fog = false; diamant.material.opacity = 0; astres.add(diamant);
@@ -316,7 +317,7 @@ window.AV = window.AV || {};
       couronne.material.opacity = filtreOn ? 0 : lisse(0.994, 1, cov);
       var dmd = cov > 0.975 && cov < 0.9999 ? Math.sin(lisse(0.975, 0.9999, cov) * Math.PI) : 0;
       diamant.material.opacity = dmd * (filtreOn ? 0.5 : 1);
-      diamant.position.copy(SOLEIL).multiplyScalar(680).addScaledVector(dirLune, -Math.sign(sep || 1) * RS * 0.98);
+      diamant.position.copy(SOLEIL).multiplyScalar(668).addScaledVector(dirLune, -Math.sign(sep || 1) * RS * 0.98);
       diamant.scale.setScalar(RS * (1.5 + dmd * 4));
       soleil.material.color.set(filtreOn ? '#ff8a2a' : '#fffbe8');
       // la Lune est invisible sur le ciel de jour : elle n'apparaît noire qu'à travers les lunettes ou à la totalité
