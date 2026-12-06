@@ -4,7 +4,7 @@
    cage à oiseaux sur pied devant le mur de briques, rideau de l'entrée, armoire en bois, sapin), cuisine noire derrière la verrière
    (îlot à évier noir, table haute + bancs, suspension géométrique cuivrée, fenêtre à store vénitien, étagère « Coffee »).
    Jeu « Qui est qui ? » : toute la famille est là. On joue Océane ; ✋ près de quelqu'un → il/elle donne un indice, on choisit son prénom.
-   Bonne réponse = son prénom s'affiche au-dessus de sa tête ; erreur = un 2e indice (puis moins de choix). Axel (qui suit) donne des coups de pouce.
+   Bonne réponse = son prénom s'affiche au-dessus de sa tête ; 1 erreur permise (avec un 2e indice) ; à la 2e erreur, Axel la vanne et tout recommence. Axel (qui suit) donne des coups de pouce.
    Tout le monde nommé → on se met autour de la table, lumières éteintes, ✋ chanter « Joyeux anniversaire », Loïs souffle ses 20 bougies → surprise.
    La famille (prénom, indices, apparence, place) se règle dans jours.js (cfg.famille). */
 window.AV = window.AV || {};
@@ -528,7 +528,7 @@ window.AV = window.AV || {};
       p.m.corps.rotation.x = p.pose === 'canape' ? -0.12 : p.f.age === 'senior' && p.pose === 'debout' ? 0.08 : 0;
     }
     gens.forEach(poser);
-    var nTotal = gens.length, nTrouves = 0;
+    var nTotal = gens.length, nTrouves = 0, nErreurs = 0, ERREURS_MAX = 1; // 1 erreur permise ; à la 2e, Axel la vanne et on recommence
 
     // ---------- Axel : il suit Océane, et donne des coups de pouce ----------
     var lui = membre({ qui: 'axel', genre: 'm', haut: '#2f4a6b', bas: '#2b2d33', chaussures: '#e9e4dc' }); lui.groupe.scale.setScalar(1.04); G.add(lui.groupe);
@@ -574,7 +574,7 @@ window.AV = window.AV || {};
     function luiDit(t, d) { dire('<b>' + nomLui + ' :</b> ' + t, d || 4.2); luiParle = d || 4.2; }
     function sousTitre() {
       if (!api) return;
-      var s = phase === 'jeu' ? '👥 ' + nTrouves + ' / ' + nTotal + ' prénoms trouvés' : phase === 'table' ? '🎂 Tout le monde à table !' : phase === 'chant' ? '🎶 Joyeux anniversaire…' : '🎉 Joyeux anniversaire ' + fete + ' !';
+      var s = phase === 'jeu' ? '👥 ' + nTrouves + ' / ' + nTotal + ' prénoms trouvés · ' + (nErreurs >= ERREURS_MAX ? '⚠️ plus le droit à l\'erreur !' : '❤️ 1 erreur permise') : phase === 'table' ? '🎂 Tout le monde à table !' : phase === 'chant' ? '🎶 Joyeux anniversaire…' : '🎉 Joyeux anniversaire ' + fete + ' !';
       api.titre('Jour ' + cfg.jour + ' · ' + cfg.titre, s);
     }
     function coeur(x, y, z, e) {
@@ -636,8 +636,10 @@ window.AV = window.AV || {};
         sousTitre();
         if (nTrouves >= nTotal) setTimeout(versLaTable, 4200);
       } else {
-        p.essais++; p.faux.push(n); AV.audio.erreur();
+        p.essais++; p.faux.push(n); AV.audio.erreur(); nErreurs++;
+        if (nErreurs > ERREURS_MAX) { pDit(p, 'Non, moi ce n\'est pas ' + n + ' 😄', 2.5); fermerChoix(); setTimeout(recommencer, 1800); return; }
         pDit(p, 'Non, moi ce n\'est pas ' + n + ' 😄 ' + (p.f.indices && p.f.indices[1] ? p.f.indices[1] : ''), 6);
+        sousTitre();
         ouvrirChoix(p);
       }
     }
@@ -649,6 +651,17 @@ window.AV = window.AV || {};
       ouvrirChoix(p);
     }
     var nPouce = 0;
+    var VANNES = [
+      'Deux erreurs ?! Ma famille va croire que tu ne m\'écoutes jamais quand je parle d\'eux 😏 Allez, on recommence depuis le début !',
+      'Hop hop hop, deux erreurs ! Tout le monde a remis son point d\'interrogation 😂 On refait le tour depuis le début !',
+      'Aïe… deux erreurs. Va falloir refaire connaissance avec tout le monde, ma Louloute 😘 On recommence !'
+    ];
+    function recommencer() {
+      if (phase !== 'jeu') return;
+      gens.forEach(function (q) { q.trouve = false; q.essais = 0; q.faux = []; etiquette(q); });
+      nTrouves = 0; nErreurs = 0; nPouce = 0; fermerChoix(); sousTitre();
+      luiDit(auHasard(VANNES), 7);
+    }
     function coupDePouce() {
       var restent = gens.filter(function (q) { return !q.trouve; });
       if (!restent.length) { luiDit('Tu les connais tous maintenant… ils t\'adorent déjà ❤', 3.6); return; }
