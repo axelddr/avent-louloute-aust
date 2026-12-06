@@ -581,10 +581,15 @@ window.AV = window.AV || {};
         calque = calqueLunettes();
       }
       if (S.etape === 1 && T > 3.0) { S.etape = 2; calque.style.transform = 'translateY(0)'; }
-      if (S.etape === 2 && T > 4.1) { S.etape = 3; filtre(true); S.vue.texte = '😮 Ça y est, on la voit ! Il ne reste qu\'un tout petit croissant…'; }
-      if (S.etape >= 3 && S.etape < 5) p = ATTENTE + (1 - ATTENTE) * Math.min(1, (T - 4.1) / 7.4);
-      if (S.etape === 3 && T > 9.6) { S.etape = 4; S.vue.texte = '✨ La bague de diamant… plus que quelques secondes !'; }
-      if (S.etape === 4 && T > 11.2) {
+      if (S.etape === 2 && T > 4.1) {
+        S.etape = 3; filtre(true);
+        // lunettes trouvées tôt (il fait encore jour) : l'éclipse avance en accéléré derrière les lunettes, au lieu de sauter d'un coup
+        S.pD = p; S.ext = Math.max(0, (ATTENTE - p) / (ATTENTE - P0)) * 14;
+        S.vue.texte = S.ext > 1 ? '😮 Ça y est, on la voit ! La Lune grignote le Soleil petit à petit… ⏳' : '😮 Ça y est, on la voit ! Il ne reste qu\'un tout petit croissant…';
+      }
+      if (S.etape >= 3 && S.etape < 5) p = S.pD + (1 - S.pD) * Math.min(1, (T - 4.1) / (7.4 + S.ext));
+      if (S.etape === 3 && T > 9.6 + S.ext) { S.etape = 4; S.vue.texte = '✨ La bague de diamant… plus que quelques secondes !'; }
+      if (S.etape === 4 && T > 11.2 + S.ext) {
         S.etape = 5; p = 1;
         filtre(false);
         calque.style.transform = 'translateY(-115%)';
@@ -597,8 +602,8 @@ window.AV = window.AV || {};
         ctx.cinema(S.tot);
         fov(38);
       }
-      if (S.etape === 5 && T > 15.5) { S.etape = 6; S.tot.texte = '👴 « Profitez-en, ça ne dure que deux minutes ! » ❤'; }
-      if (S.etape === 6 && T > 20.5) {
+      if (S.etape === 5 && T > 15.5 + S.ext) { S.etape = 6; S.tot.texte = '👴 « Profitez-en, ça ne dure que deux minutes ! » ❤'; }
+      if (S.etape === 6 && T > 20.5 + S.ext) {
         S.etape = 7;
         ctx.cinema(null); fov(60); AV.audio.sourdine(false);
         if (calque) { calque.remove(); calque = null; }
@@ -607,7 +612,7 @@ window.AV = window.AV || {};
         ctx.titre('Jour ' + cfg.jour + ' · ' + cfg.titre, '🌑 Totalité ! Merci monsieur ❤ · le bouton 🏠 te ramène au village');
       }
       // après la totalité, la Lune continue sa route et la lumière revient doucement
-      if (S.etape >= 7 && T > 45) p = Math.min(1.35, p + dt * 0.35 / 90);
+      if (S.etape >= 7 && T > 45 + S.ext) p = Math.min(1.35, p + dt * 0.35 / 90);
     }
 
     mo.portailRetour(52, 17);
