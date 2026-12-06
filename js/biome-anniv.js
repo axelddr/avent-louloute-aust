@@ -30,7 +30,7 @@ window.AV = window.AV || {};
   function H() { return 0; }
   function autorise(x, z) {
     var m = 0.28;
-    if (x > CUIS.x1 - 0.2 && x < CUIS.x1 + 0.2) return z > VERR.z0 + m && z < VERR.z1 - m; // passage dans la verrière
+    if (x > CUIS.x1 - m - 0.03 && x < CUIS.x1 + m + 0.03) return z > VERR.z0 + m && z < VERR.z1 - m; // passage dans la verrière (couvre tout l'écart entre les deux pièces)
     return dansRect(x, z, { x0: SALLE.x0 + m, x1: SALLE.x1 - m, z0: SALLE.z0 + m, z1: SALLE.z1 - m }) ||
            dansRect(x, z, { x0: CUIS.x0 + m, x1: CUIS.x1 - m, z0: CUIS.z0 + m, z1: CUIS.z1 - m });
   }
@@ -68,6 +68,18 @@ window.AV = window.AV || {};
     var br = { brillant: true, deux: true };
     function calotte(theta, rx, k) { var c = ml(new THREE.SphereGeometry(r * (k || 1.06), 22, 12, 0, Math.PI * 2, 0, Math.PI * theta), ch, br); c.rotation.x = rx; g.add(c); return c; }
     if (style === 'chauve') { var cr = ml(new THREE.SphereGeometry(r * 1.03, 20, 8, Math.PI / 2 + 0.9, Math.PI * 2 - 1.8, Math.PI * 0.42, Math.PI * 0.22), ch, br); g.add(cr); return; }
+    if (style === 'trois_poils') { // crâne lisse… avec exactement trois cheveux, longs et tombants
+      var V3 = THREE.Vector3, UP = new V3(0, 1, 0);
+      [[-0.055, 0.03, [-0.3, 1, 0.15], [-1, -0.1, 0.4]], [0.0, -0.01, [0.05, 1, -0.1], [0.8, -0.2, -0.5]], [0.055, 0.04, [0.35, 1, 0.1], [1, -0.3, 0.2]]].forEach(function (q) {
+        var by = Math.sqrt(Math.max(0, r * r - q[0] * q[0] - q[1] * q[1])) * 0.995, p = new V3(q[0], by, q[1]);
+        [[q[2], 0.07], [q[3], 0.06]].forEach(function (sg) {
+          var d = new V3(sg[0][0], sg[0][1], sg[0][2]).normalize(), c = ml(new THREE.CylinderGeometry(0.0035, 0.0045, sg[1], 5), ch);
+          c.position.copy(p).addScaledVector(d, sg[1] / 2); c.quaternion.setFromUnitVectors(UP, d); g.add(c);
+          p = p.clone().addScaledVector(d, sg[1]);
+        });
+      });
+      return;
+    }
     if (style === 'degarni') { calotte(0.42, -1.0); [-1, 1].forEach(function (s) { var t = ml(sph(r * 0.5), ch, br); t.position.set(s * r * 0.82, r * 0.1, -r * 0.2); t.scale.set(0.45, 0.9, 1.1); g.add(t); }); return; }
     if (style === 'court' || style === 'ras') {
       calotte(0.5, -0.35, style === 'ras' ? 1.03 : 1.07);
