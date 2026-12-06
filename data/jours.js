@@ -132,7 +132,7 @@ window.JOURS = [
       { nom: "Jérôme", place: "cuisine-ilot", qui: "axel", genre: "m", haut: "#8d8f94", bas: "#2b3a5a", tient: "torchon",
         indices: ["Ici, c'est mon domaine : je gère la cuisine… et la musique ! 🎶", "Le papa d'Axel et de la reine du jour, c'est moi 😎"],
         axel: "papa, c'est le chef en cuisine 👨‍🍳", bravo: "Exactement ! Tu veux un verre ? 🍷" },
-      { nom: "Jean-Luc", place: "tele", genre: "m", cheveux: "#4a3a2a", coiffure: "degarni", barbe: "#6a5a4a", haut: "#3a5a8a", bas: "#3b4150", tient: "biere",
+      { nom: "Jean-Luc", place: "tele", genre: "m", cheveux: "#4a3a2a", coiffure: "trois_poils", barbe: "#6a5a4a", haut: "#3a5a8a", bas: "#3b4150", tient: "biere",
         indices: ["Je surveille la télé 📺 Le seul tonton de la soirée, c'est moi !", "Je suis l'oncle d'Axel. Tonton, quoi 🍺"],
         axel: "tonton Jean-Luc ? Devant la télé, évidemment 😂", bravo: "Bien vu ! Santé ! 🍻" },
       { nom: "Delphine", place: "cage", genre: "f", cheveux: "#3a2a20", coiffure: "court_f", haut: "#4a4d55", bas: "#1d1c22",
