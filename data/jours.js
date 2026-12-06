@@ -154,7 +154,7 @@ window.JOURS = [
         indices: ["Mes deux filles se ressemblent tellement… même moi, parfois, j'hésite 😄", "Je suis la mamie d'Axel, la maman des jumelles 👵"],
         axel: "mamie Lysiane, c'est la maman des jumelles… et la femme de papi Michel", bravo: "Bravo ma chérie ! 😘" }
     ],
-    surprise: { type: "mot", texte: "Écris ici ton petit mot 🎂", signature: "— Moi ❤" } },
+    surprise: { type: "mot", texte: "Je suis tellement content que tu aies pu rencontrer ma famille avant de partir. Tout le monde t'adore, et ils ont tous hâte de te revoir ❤\nEt moi, j'ai hâte qu'on fête Noël tous ensemble l'année prochaine… si on arrive à s'organiser mdrr 🎄😂", signature: "— Moi ❤" } },
 
   // Jour 9 : atelier peinture sur céramique au château de Restinclières (Prades-le-Lez). Lui est déjà assis sous les platanes ;
   // ✋ sur la chaise en face → elle peint son mug (doigt sur le mug = peindre, glisser à côté = tourner, palette à gauche, outils à droite),
