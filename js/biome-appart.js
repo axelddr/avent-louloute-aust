@@ -451,7 +451,7 @@ window.AV = window.AV || {};
     }
     // tables gigognes devant l'assise, dégagées de la méridienne (passage libre entre les deux)
     // et du bout du canapé (la petite table bloquait l'accès au tabouret du bar : elle passe devant la grande)
-    var tb1 = tableRonde(0.68, 0.62, -0.45, DS + 1.7), tb2 = tableRonde(0.5, 0.5, -1.05, DS + 2.75);
+    var tb1 = tableRonde(0.55, 0.62, -0.65, DS + 1.9), tb2 = tableRonde(0.45, 0.5, -1.3, DS + 2.85); // jour 13 : tables un peu réduites et décalées pour laisser passer vers le post-it du bar
     // le livre (posé sur la grande table basse)
     var livreG = new THREE.Group(); G.add(livreG);
     livreG.add(bx(0.46, 0.07, 0.6, '#3b5d4f', 0, 0.035, 0));
