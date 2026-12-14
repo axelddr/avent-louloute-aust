@@ -209,21 +209,21 @@ window.JOURS = [
     biome: "puy_dome", copain: "Axel", copine: "Océane",
     surprise: { type: "mot", texte: "Au 7ᵉ ciel avec toi ❤🪂", signature: "— Moi ❤" } },
 
-  // Jour 15 : Cœur de Ville en Lumières sur la place de la Comédie. On se place devant les Trois Grâces,
+  // Jour 16 (échangé avec le 15) : Cœur de Ville en Lumières sur la place de la Comédie. On se place devant les Trois Grâces,
   // spectacle de vidéo-mapping sur l'Opéra… puis une lumière s'échappe et file sur un immeuble à droite :
   // il faut la suivre du regard (glisser) et NOS vidéos y sont projetées. ✋ = vidéo suivante.
-  { jour: 15, graine: 21, titre: "Cœur de Ville en Lumières", sousTitre: "La Comédie s'illumine ✨", biome: "comedie", copain: "Axel", copine: "Océane",
+  { jour: 16, graine: 21, titre: "Cœur de Ville en Lumières", sousTitre: "La Comédie s'illumine ✨", biome: "comedie", copain: "Axel", copine: "Océane",
     // vidéos (.mp4 H.264) et/ou photos (.jpg), projetées dans l'ordre sur l'immeuble. Vide = message d'attente.
     // ex. ["media/comedie/video1.mp4", "media/comedie/photo1.jpg", "media/comedie/video2.mp4"]
     medias: [],
     dureePhoto: 6,                     // secondes par photo
     surprise: { type: "mot", texte: "Le monde brille grâce à nous ✨❤", signature: "— Moi ❤" } },
 
-  // Jour 16 : lever de soleil depuis les ruines du château de Viviourès (falaise de l'Hortus), face au Pic Saint-Loup.
+  // Jour 15 (échangé avec le 16) : lever de soleil depuis les ruines du château de Viviourès (falaise de l'Hortus), face au Pic Saint-Loup.
   // Elle fait décoller son drone et doit prendre 3 photos : vous deux, le lever de soleil, une chèvre (cachées sur le Pic).
   // Commandes : joystick (ZQSD) = avancer / tourner · glisser à droite (souris) = caméra · ⬆ ⬇ (Espace / C) = altitude · 📸 (E) = photo.
   // surprise : l'album des 3 photos prises par le drone s'ouvre à la fin ; les fichiers ajoutés ici s'affichent à la suite.
-  { jour: 16, graine: 8, titre: "Lever de soleil à Viviourès", sousTitre: "L'aube sur le Pic Saint-Loup… et un drone 🚁",
+  { jour: 15, graine: 8, titre: "Lever de soleil à Viviourès", sousTitre: "L'aube sur le Pic Saint-Loup… et un drone 🚁",
     biome: "hortus", copain: "Axel", copine: "Océane",
     surprise: { type: "photo", texte: "C'était un moment magique, on l'aura fait au bon moment, ce lever de soleil ! Merci pour tout, mon cœur ❤🌄",
       fichiers: ["media/hortus/68a024f0-1e2b-4645-97cb-6a3826ceb1a7.jpg", "media/hortus/9d67a9fd-b766-4fc0-8c71-0c9e4ebb9c4a.jpg",
