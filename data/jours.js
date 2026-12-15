@@ -209,10 +209,10 @@ window.JOURS = [
     biome: "puy_dome", copain: "Axel", copine: "Océane",
     surprise: { type: "mot", texte: "Au 7ᵉ ciel avec toi ❤🪂", signature: "— Moi ❤" } },
 
-  // Jour 16 (échangé avec le 15) : Cœur de Ville en Lumières sur la place de la Comédie. On se place devant les Trois Grâces,
+  // Jour 17 (échangé avec le 15, puis avec le 17) : Cœur de Ville en Lumières sur la place de la Comédie. On se place devant les Trois Grâces,
   // spectacle de vidéo-mapping sur l'Opéra… puis une lumière s'échappe et file sur un immeuble à droite :
   // il faut la suivre du regard (glisser) et NOS vidéos y sont projetées. ✋ = vidéo suivante.
-  { jour: 16, graine: 21, titre: "Cœur de Ville en Lumières", sousTitre: "La Comédie s'illumine ✨", biome: "comedie", copain: "Axel", copine: "Océane",
+  { jour: 17, graine: 21, titre: "Cœur de Ville en Lumières", sousTitre: "La Comédie s'illumine ✨", biome: "comedie", copain: "Axel", copine: "Océane",
     // vidéos (.mp4 H.264) et/ou photos (.jpg), projetées dans l'ordre sur l'immeuble. Vide = message d'attente.
     // ex. ["media/comedie/video1.mp4", "media/comedie/photo1.jpg", "media/comedie/video2.mp4"]
     medias: [],
@@ -230,10 +230,10 @@ window.JOURS = [
                  "media/hortus/9a91dc76-fed2-4cd7-ad08-a2fd8009bee2.jpg", "media/hortus/24d2dc3c-0a20-4357-931a-aac01938f0a3.jpg",
                  "media/hortus/e5a82c24-ad9d-444b-b82c-895e480f8ba4.jpg", "media/hortus/0a0e3605-f292-4928-b63d-0a48aa1d8910.jpg"] } },
 
-  // Jour 17 : notre première journée ensemble, au bord de l'Hérault à Laroque. On joue Océane (déjà en maillot).
+  // Jour 16 (échangé avec le 17) : notre première journée ensemble, au bord de l'Hérault à Laroque. On joue Océane (déjà en maillot).
   // ✋ serviettes aux gros rochers → Axel fait les sandwichs jambon-beurre-fromage (4 ✋), Océane juge, chips pour Axel
   // → baignade : ✋ l'éclabousser 3 fois → les cailloux plats sous le seuil du moulin : ✋ s'allonger, ✋ discuter 3 fois (nuage en cœur) → ✋ se tourner vers lui → bisou → surprise.
-  { jour: 17, graine: 18, titre: "Notre première journée", sousTitre: "Laroque, au bord de l'Hérault ☀️🌊",
+  { jour: 16, graine: 18, titre: "Notre première journée", sousTitre: "Laroque, au bord de l'Hérault ☀️🌊",
     biome: "laroque", copain: "Axel", copine: "Océane",
     surprise: { type: "mot", texte: "Le début de notre plus belle histoire s'est écrit sous ce grand soleil… Je me rappellerai cette journée toute ma vie ❤", signature: "— Moi ❤" } },
 
