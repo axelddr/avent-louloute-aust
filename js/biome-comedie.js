@@ -239,7 +239,7 @@ window.AV = window.AV || {};
     '.c21-contenu{position:absolute;inset:0;overflow:hidden;-webkit-clip-path:circle(0% at 50% 50%);clip-path:circle(0% at 50% 50%);transition:clip-path 1.8s ease-out,-webkit-clip-path 1.8s ease-out}' +
     '.c21-contenu.ouvert{-webkit-clip-path:circle(80% at 50% 50%);clip-path:circle(80% at 50% 50%)}' +
     '.c21-contenu video,.c21-contenu img{position:absolute;inset:4%;width:92%;height:92%;object-fit:contain;filter:brightness(1.12) saturate(1.2) contrast(1.05);transition:opacity .6s,transform 7s linear}' +
-    '.c21-vide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#ffe2b0;font:900 96px Nunito,sans-serif;text-align:center;text-shadow:0 0 30px #ffb060,0 0 60px #ff8040}' +
+    '.c21-vide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 6%;box-sizing:border-box;color:#ffe2b0;font:900 96px Nunito,sans-serif;text-align:center;text-shadow:0 0 30px #ffb060,0 0 60px #ff8040}' +
     '.c21-vide small{font-size:44px;font-weight:700;margin-top:24px;color:#bfe0ff;text-shadow:0 0 20px #60a0ff}' +
     '.c21-cadre{position:absolute;inset:1.2%;border:10px solid #ffd08a;border-radius:14px;box-shadow:0 0 60px 18px rgba(255,180,90,.65),inset 0 0 60px 14px rgba(255,180,90,.55);animation:c21-teinte 9s linear infinite}' +
     '.c21-voile{position:absolute;top:-10%;bottom:-10%;width:30%;left:0;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,240,210,.95),rgba(255,255,255,0));transform:translateX(-140%) skewX(-12deg);opacity:0}' +
@@ -652,10 +652,22 @@ window.AV = window.AV || {};
       }
     }
     function balayer() { voile.classList.remove('passe'); void voile.offsetWidth; voile.classList.add('passe'); AV.audio.whoosh && AV.audio.whoosh(0.5); }
+    function echapper(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
     function montrer(i) {
       idx = i; mediaReste = Infinity;
       if (!medias.length) {
         if (i === 0) { vide.style.display = 'flex'; mediaReste = 8; } else finProjection();
+        return;
+      }
+      // après la dernière photo : le message de fin (cfg.messageFin), écrit en lumière sur l'immeuble
+      if (i === medias.length && cfg.messageFin) {
+        balayer(); gerbe(CENTRE_IMM, 80, 8);
+        setTimeout(function () {
+          if (!vivant || idx !== i || phase !== 'projection') return;
+          try { video.pause(); } catch (e) { } video.style.opacity = '0'; img.style.opacity = '0';
+          vide.innerHTML = echapper(cfg.messageFin) + '<small>❤</small>'; vide.style.display = 'flex';
+        }, 500);
+        mediaReste = cfg.dureeMessageFin || 8;
         return;
       }
       if (i >= medias.length) { finProjection(); return; }
@@ -961,7 +973,7 @@ window.AV = window.AV || {};
         return Math.abs(dl) < 0.5 ? '✨ Elle est là ! Regarde-la bien…' : dl < 0 ? '👉 Suis la lumière : elle est partie à droite !' : '👈 Suis la lumière : elle est partie à gauche !';
       }
       if (phase === 'trace') return '✨ …';
-      if (phase === 'projection') return besoinSon ? '🔊 Touche l\'écran pour avoir le son' : medias.length > 1 ? '🎬 ' + (idx + 1) + ' / ' + medias.length + ' · ✋ suivante' : '🎬 ✋ passer';
+      if (phase === 'projection') return besoinSon ? '🔊 Touche l\'écran pour avoir le son' : idx >= medias.length ? '❤ ✋ continuer' : medias.length > 1 ? '🎬 ' + (idx + 1) + ' / ' + medias.length + ' · ✋ suivante' : '🎬 ✋ passer';
       return null;
     };
     mo.nettoyer = function () {
