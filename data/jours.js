@@ -209,10 +209,10 @@ window.JOURS = [
     biome: "puy_dome", copain: "Axel", copine: "Océane",
     surprise: { type: "mot", texte: "Au 7ᵉ ciel avec toi ❤🪂", signature: "— Moi ❤" } },
 
-  // Jour 17 (échangé avec le 15, puis avec le 17) : Cœur de Ville en Lumières sur la place de la Comédie. On se place devant les Trois Grâces,
+  // Jour 18 (échangé avec le 15, le 17, puis le 18) : Cœur de Ville en Lumières sur la place de la Comédie. On se place devant les Trois Grâces,
   // spectacle de vidéo-mapping sur l'Opéra… puis une lumière s'échappe et file sur un immeuble à droite :
   // il faut la suivre du regard (glisser) et NOS vidéos y sont projetées. ✋ = vidéo suivante.
-  { jour: 17, graine: 21, titre: "Cœur de Ville en Lumières", sousTitre: "La Comédie s'illumine ✨", biome: "comedie", copain: "Axel", copine: "Océane",
+  { jour: 18, graine: 21, titre: "Cœur de Ville en Lumières", sousTitre: "La Comédie s'illumine ✨", biome: "comedie", copain: "Axel", copine: "Océane",
     // vidéos (.mp4 H.264) et/ou photos (.jpg), projetées dans l'ordre sur l'immeuble. Vide = message d'attente.
     // ex. ["media/comedie/video1.mp4", "media/comedie/photo1.jpg", "media/comedie/video2.mp4"]
     medias: [],
@@ -237,9 +237,9 @@ window.JOURS = [
     biome: "laroque", copain: "Axel", copine: "Océane",
     surprise: { type: "mot", texte: "Le début de notre plus belle histoire s'est écrit sous ce grand soleil… Je me rappellerai cette journée toute ma vie ❤", signature: "— Moi ❤" } },
 
-  // Jour 18 : soirée bowling, Océane contre Axel (5 frames). On joue Océane : se placer sur la piste, ✋ Lancer quand la flèche est verte.
+  // Jour 17 (échangé avec le 18) : soirée bowling, Océane contre Axel (5 frames). On joue Océane : se placer sur la piste, ✋ Lancer quand la flèche est verte.
   // Axel commence nul (0, 3, 4, 0) pendant qu'Océane enchaîne les spares… puis il se réveille : 3 strikes d'affilée (TURKEY 🦃) → surprise.
-  { jour: 18, graine: 19, titre: "Soirée bowling", sousTitre: "Océane contre Axel… qui va gagner ? 🎳",
+  { jour: 17, graine: 19, titre: "Soirée bowling", sousTitre: "Océane contre Axel… qui va gagner ? 🎳",
     biome: "bowling", copain: "Axel", copine: "Océane",
     surprise: { type: "mot", texte: "C'est si cool, les dates au bowling… surtout quand je gagne à la fin ! La prochaine est pour moi 😏🎳❤", signature: "— Moi ❤" } },
 
