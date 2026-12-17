@@ -215,8 +215,14 @@ window.JOURS = [
   { jour: 18, graine: 21, titre: "Cœur de Ville en Lumières", sousTitre: "La Comédie s'illumine ✨", biome: "comedie", copain: "Axel", copine: "Océane",
     // vidéos (.mp4 H.264) et/ou photos (.jpg), projetées dans l'ordre sur l'immeuble. Vide = message d'attente.
     // ex. ["media/comedie/video1.mp4", "media/comedie/photo1.jpg", "media/comedie/video2.mp4"]
-    medias: [],
-    dureePhoto: 6,                     // secondes par photo
+    // diaporama de nos photos (ordre chronologique), puis messageFin écrit en lumière sur l'immeuble
+    medias: ["media/comedie/photo01.jpg", "media/comedie/photo02.jpg", "media/comedie/photo03.jpg", "media/comedie/photo04.jpg",
+             "media/comedie/photo05.jpg", "media/comedie/photo06.jpg", "media/comedie/photo07.jpg", "media/comedie/photo08.jpg",
+             "media/comedie/photo09.jpg", "media/comedie/photo10.jpg", "media/comedie/photo11.jpg", "media/comedie/photo12.jpg",
+             "media/comedie/photo13.jpg", "media/comedie/photo14.jpg", "media/comedie/photo15.jpg", "media/comedie/photo16.jpg",
+             "media/comedie/photo17.jpg", "media/comedie/photo18.jpg", "media/comedie/photo19.jpg", "media/comedie/photo20.jpg"],
+    dureePhoto: 4,                     // secondes par photo
+    messageFin: "Reviens moi vite, ma partenaire me manque",
     surprise: { type: "mot", texte: "Le monde brille grâce à nous ✨❤", signature: "— Moi ❤" } },
 
   // Jour 15 (échangé avec le 16) : lever de soleil depuis les ruines du château de Viviourès (falaise de l'Hortus), face au Pic Saint-Loup.
