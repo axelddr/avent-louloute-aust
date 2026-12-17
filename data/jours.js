@@ -222,6 +222,10 @@ window.JOURS = [
              "media/comedie/photo13.jpg", "media/comedie/photo14.jpg", "media/comedie/photo15.jpg", "media/comedie/photo16.jpg",
              "media/comedie/photo17.jpg", "media/comedie/photo18.jpg", "media/comedie/photo19.jpg", "media/comedie/photo20.jpg"],
     dureePhoto: 4,                     // secondes par photo
+    // les photos remplissent le cadre (recadrées) : partie à garder, "50% 0%" = le haut, "50% 100%" = le bas (sinon le centre)
+    cadrage: { "photo01.jpg": "50% 20%", "photo02.jpg": "50% 30%", "photo04.jpg": "50% 35%", "photo06.jpg": "50% 75%",
+               "photo10.jpg": "50% 35%", "photo11.jpg": "50% 38%", "photo12.jpg": "50% 70%", "photo13.jpg": "50% 75%",
+               "photo14.jpg": "50% 40%", "photo16.jpg": "50% 20%", "photo19.jpg": "50% 60%", "photo20.jpg": "50% 60%" },
     messageFin: "Reviens moi vite, ma partenaire me manque",
     surprise: { type: "mot", texte: "Le monde brille grâce à nous ✨❤", signature: "— Moi ❤" } },
 
