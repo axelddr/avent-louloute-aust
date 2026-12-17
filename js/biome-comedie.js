@@ -239,6 +239,9 @@ window.AV = window.AV || {};
     '.c21-contenu{position:absolute;inset:0;overflow:hidden;-webkit-clip-path:circle(0% at 50% 50%);clip-path:circle(0% at 50% 50%);transition:clip-path 1.8s ease-out,-webkit-clip-path 1.8s ease-out}' +
     '.c21-contenu.ouvert{-webkit-clip-path:circle(80% at 50% 50%);clip-path:circle(80% at 50% 50%)}' +
     '.c21-contenu video,.c21-contenu img{position:absolute;inset:4%;width:92%;height:92%;object-fit:contain;filter:brightness(1.12) saturate(1.2) contrast(1.05);transition:opacity .6s,transform 7s linear}' +
+    // les photos remplissent tout le cadre lumineux (recadrées, point de cadrage réglable avec cfg.cadrage)
+    '.c21-photo{position:absolute;inset:1.2%;overflow:hidden;border-radius:14px}' +
+    '.c21-photo img{inset:0;width:100%;height:100%;object-fit:cover}' +
     '.c21-vide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 6%;box-sizing:border-box;color:#ffe2b0;font:900 96px Nunito,sans-serif;text-align:center;text-shadow:0 0 30px #ffb060,0 0 60px #ff8040}' +
     '.c21-vide small{font-size:44px;font-weight:700;margin-top:24px;color:#bfe0ff;text-shadow:0 0 20px #60a0ff}' +
     '.c21-cadre{position:absolute;inset:1.2%;border:10px solid #ffd08a;border-radius:14px;box-shadow:0 0 60px 18px rgba(255,180,90,.65),inset 0 0 60px 14px rgba(255,180,90,.55);animation:c21-teinte 9s linear infinite}' +
@@ -613,7 +616,8 @@ window.AV = window.AV || {};
     var vide = document.createElement('div'); vide.className = 'c21-vide'; vide.style.display = 'none';
     vide.innerHTML = '✨ ' + nomElle + ' & ' + nomLui + ' ✨<small>Bientôt nos vidéos ici… ❤</small>';
     var voile = document.createElement('div'); voile.className = 'c21-voile';
-    contenu.appendChild(video); contenu.appendChild(img); contenu.appendChild(vide); contenu.appendChild(voile);
+    var cadrePhoto = document.createElement('div'); cadrePhoto.className = 'c21-photo'; cadrePhoto.appendChild(img);
+    contenu.appendChild(video); contenu.appendChild(cadrePhoto); contenu.appendChild(vide); contenu.appendChild(voile);
     var cadreH = document.createElement('div'); cadreH.className = 'c21-cadre'; ecran.appendChild(cadreH);
     document.body.appendChild(ecran);
     var idx = -1, mediaReste = 0, besoinSon = false, deverrouille = false, vivant = true, tPasser = 0;
@@ -647,6 +651,7 @@ window.AV = window.AV || {};
       } else {
         try { video.pause(); } catch (e) { } video.style.opacity = '0';
         img.style.transition = 'none'; img.style.transform = 'scale(1)'; img.src = src; img.style.opacity = '1';
+        img.style.objectPosition = (cfg.cadrage && cfg.cadrage[src.split('/').pop()]) || '50% 50%';
         setTimeout(function () { img.style.transition = ''; img.style.transform = 'scale(1.08)'; }, 30);
         mediaReste = cfg.dureePhoto || 6;
       }
