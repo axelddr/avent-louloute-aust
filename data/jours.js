@@ -285,8 +285,8 @@ window.JOURS = [
       mot: "",                         // petit mot sous « Déguster chaud ! », ex. "Avec tout mon amour ❤"
       fichiers: []                     // une photo du plat (facultatif), ex. ["media/recette/plat.jpg"]
     },
-    // le vlog des Dolomites (.mp4 H.264)
-    vlog: { fichiers: ["media/dolomites.mp4"] } },
+    // le vlog des Dolomites : lien YouTube (vidéo non répertoriée, intégration autorisée) – ou un .mp4 H.264 dans media/
+    vlog: { fichiers: ["https://youtu.be/XyHV1rycJ28"] } },
 
   // Jour 21 : pique-nique sur la plage au coucher du soleil. ✋ près du plaid pour déballer, puis 3 épreuves :
   // les mouettes (cours vers elles + ✋), les moustiques (✋ près de l'essaim), puis les deux. 3 vols ou 3 piqûres = on recommence.
