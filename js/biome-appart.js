@@ -658,7 +658,8 @@ window.AV = window.AV || {};
     // ---------- Vidéo du vlog (calque HTML aligné sur la télé) ----------
     var vlog = cfg.vlog || {};
     var fichierVlog = (vlog.fichiers && vlog.fichiers[0]) || null;
-    var calque = null, video = null, videoKO = !fichierVlog, deverrouille = false, besoinSon = false, filmEnCours = false;
+    var calque = null, btnGrand = null, video = null, videoKO = !fichierVlog, deverrouille = false, besoinSon = false, filmEnCours = false;
+    var enGrand = false, pleinParMoi = false;
     if (fichierVlog) {
       calque = document.createElement('div');
       calque.style.cssText = 'position:fixed;z-index:1;pointer-events:none;background:#000;opacity:0;transition:opacity 1s;display:none;overflow:hidden;box-shadow:0 0 50px 10px rgba(255,190,120,.25)';
@@ -670,6 +671,29 @@ window.AV = window.AV || {};
       video.addEventListener('error', function () { videoKO = true; if (filmEnCours) sansVideo(); });
       video.addEventListener('ended', function () { if (filmEnCours && scene && scene.nom === 'canape') scene.arreter(); });
       calque.appendChild(video.el || video); document.body.appendChild(calque);
+      // bouton « grand écran » (comme au cinéma du jour 1) : le vlog passe en plein écran, re-toucher pour revenir à la télé
+      btnGrand = document.createElement('button');
+      btnGrand.textContent = '⛶ Grand écran';
+      btnGrand.style.cssText = 'position:fixed;z-index:60;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:none;border:0;border-radius:999px;padding:10px 18px;font:800 16px Nunito,sans-serif;color:#fff;background:rgba(20,20,30,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:pointer';
+      btnGrand.addEventListener('click', function (e) { e.stopPropagation(); grandEcran(!enGrand); });
+      document.body.appendChild(btnGrand);
+    }
+    function grandEcran(oui) {
+      if (!calque || !btnGrand || oui === enGrand) return;
+      enGrand = oui;
+      btnGrand.textContent = oui ? '✕ Revenir à la télé' : '⛶ Grand écran';
+      if (oui) {
+        calque.style.transition = 'none';
+        calque.style.left = '0px'; calque.style.top = '0px'; calque.style.right = '0px'; calque.style.bottom = '0px'; calque.style.width = 'auto'; calque.style.height = 'auto';
+        calque.style.zIndex = '50'; calque.style.boxShadow = 'none';
+        var de = document.documentElement, rf = de.requestFullscreen || de.webkitRequestFullscreen;
+        try { if (rf && !(document.fullscreenElement || document.webkitFullscreenElement)) { pleinParMoi = true; var p = rf.call(de); if (p && p.catch) p.catch(function () { pleinParMoi = false; }); } } catch (e) { }
+      } else {
+        calque.style.right = ''; calque.style.bottom = '';
+        calque.style.zIndex = '1'; calque.style.boxShadow = '0 0 50px 10px rgba(255,190,120,.25)';
+        setTimeout(function () { if (calque) calque.style.transition = 'opacity 1s'; }, 50);
+        if (pleinParMoi) { pleinParMoi = false; var xf = document.exitFullscreen || document.webkitExitFullscreen; try { if (xf && (document.fullscreenElement || document.webkitFullscreenElement)) { var q = xf.call(document); if (q && q.catch) q.catch(function () { }); } } catch (e) { } }
+      }
     }
     function geste() {
       if (!video || videoKO) return;
@@ -692,7 +716,7 @@ window.AV = window.AV || {};
     function lancerVideo() {
       filmEnCours = true;
       if (videoKO) { sansVideo(); return; }
-      texEcran.dessiner('film'); calque.style.display = 'block';
+      texEcran.dessiner('film'); calque.style.display = 'block'; btnGrand.style.display = 'block';
       setTimeout(function () { if (filmEnCours && calque) calque.style.opacity = '1'; }, 30);
       video.muted = false; try { video.currentTime = 0; } catch (e) { }
       var p = video.play();
@@ -702,9 +726,10 @@ window.AV = window.AV || {};
         else { videoKO = true; sansVideo(); }
       });
     }
-    function sansVideo() { if (calque) { calque.style.opacity = '0'; calque.style.display = 'none'; } texEcran.dessiner('manque', fichierVlog || 'media/dolomites.mp4'); }
+    function sansVideo() { if (btnGrand) { grandEcran(false); btnGrand.style.display = 'none'; } if (calque) { calque.style.opacity = '0'; calque.style.display = 'none'; } texEcran.dessiner('manque', fichierVlog || 'media/dolomites.mp4'); }
     function arreterVideo() {
       filmEnCours = false; besoinSon = false;
+      if (btnGrand) { grandEcran(false); btnGrand.style.display = 'none'; }
       if (video) { try { video.pause(); } catch (e) { } }
       if (calque) { calque.style.opacity = '0'; setTimeout(function () { if (calque && !filmEnCours) calque.style.display = 'none'; }, 1000); }
       texEcran.dessiner('veille');
@@ -882,7 +907,7 @@ window.AV = window.AV || {};
         if (sc.etape === 2) { sc.t2 += dt; if (sc.t2 > 1.6) { sc.etape = 3; sc.t2 = 0; lancerVideo(); } }
         if (sc.etape === 3) {
           sc.t2 += dt;
-          if (calque && calque.style.display === 'block') placerCalque(camera);
+          if (calque && calque.style.display === 'block' && !enGrand) placerCalque(camera);
           if (x.action || x.saut) sc.arreter();
           if (videoKO && sc.t2 > 25) sc.arreter();
         }
@@ -1029,7 +1054,7 @@ window.AV = window.AV || {};
     mo.astuce = function () {
       if (note) return note.t;
       if (scene && scene.nom === 'canape') {
-        if (scene.etape === 3) return besoinSon ? '🔊 Touche l\'écran pour le son · ✋ arrêter le film' : '🎬 Notre vlog aux Dolomites · ✋ arrêter';
+        if (scene.etape === 3) return besoinSon ? '🔊 Touche l\'écran pour le son · ✋ arrêter le film' : '🎬 Notre vlog aux Dolomites · ⛶ Grand écran en haut · ✋ arrêter';
         if (scene.etape === 1) return '🛋️ ' + nomLui + ' arrive…';
         return null;
       }
@@ -1043,7 +1068,9 @@ window.AV = window.AV || {};
       document.removeEventListener('touchend', geste, true);
       document.removeEventListener('click', geste, true);
       if (video) { try { video.pause(); video.removeAttribute('src'); video.load(); if (video.detruire) video.detruire(); } catch (e) { } }
+      if (btnGrand) grandEcran(false);
       if (calque && calque.parentNode) calque.parentNode.removeChild(calque);
+      if (btnGrand && btnGrand.parentNode) btnGrand.parentNode.removeChild(btnGrand);
       if (J) poseDebout(J);
       AV.audio.sourdine(false);
       if (AV.jeu && AV.jeu.camera) AV.jeu.camera(0, 0.38, 6.5);
