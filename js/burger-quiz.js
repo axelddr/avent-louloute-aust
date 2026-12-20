@@ -1,9 +1,11 @@
-/* Burger Quiz : moteur du jeu (les questions sont dans data/burger-quiz.js).
+/* Burger Quiz : moteur du jeu.
+   Questions : data/burger-quiz.js (spécial répliques) et data/burger-quiz-classique.js (classique).
    Test : burger-quiz.html?manche=4 démarre directement à la manche 4. */
 (function () {
   'use strict';
 
-  var B = window.BURGER;
+  var THEMES = { repliques: window.BURGER, classique: window.BURGER_CLASSIQUE };
+  var B = THEMES.repliques;
   var $ = function (s) { return document.querySelector(s); };
   var scene = $('#scene');
   var params = new URLSearchParams(location.search);
@@ -12,8 +14,20 @@
   var clavier = null;     // fonction (touche) de l'écran en cours
   var buzzActif = null;   // fonction (équipe) quand les buzzers sont ouverts
 
+  /* Réglages gardés d'une partie à l'autre (et dans le navigateur si possible) */
+  var reglages = { theme: 'repliques', lecture: 'ecrit' };
+  try {
+    var sauve = JSON.parse(localStorage.getItem('burgerQuiz.reglages') || '{}');
+    if (THEMES[sauve.theme]) reglages.theme = sauve.theme;
+    if (['ecrit', 'lu', 'lu-ecrit'].indexOf(sauve.lecture) >= 0) reglages.lecture = sauve.lecture;
+  } catch (e) { /* pas de stockage : tant pis */ }
+  function sauverReglages() {
+    try { localStorage.setItem('burgerQuiz.reglages', JSON.stringify(reglages)); } catch (e) { /* rien */ }
+  }
+
   var BRAVO = ['Bonne réponse !', 'Excellent !', 'Bravo, c\'est ça !', 'Magnifique !', 'Ça, c\'est une bonne situation !'];
   var RATE = ['Raté !', 'Ah non…', 'C\'est pas faux… mais c\'est faux.', 'Pas de bras, pas de point.', 'Cassé !'];
+  var NOMBRES = ['Un', 'Deux', 'Trois', 'Quatre'];
 
   /* ---------- Outils ---------- */
   function el(tag, cls, txt) {
@@ -36,6 +50,7 @@
   function nom(i) { return etat.equipes[i].nom; }
   function duo() { return etat.mode === 'duo'; }
   function carte(cls) {
+    taire();
     scene.innerHTML = '';
     clavier = null;
     var c = el('div', 'carte' + (cls ? ' ' + cls : ''));
@@ -87,6 +102,68 @@
     var f = $('#flash');
     f.className = type;
     setTimeout(function () { f.className = ''; }, 40);
+  }
+
+  /* ---------- Le présentateur (synthèse vocale du navigateur) ---------- */
+  var synth = window.speechSynthesis || null;
+  var voixFr = null, jetonParole = 0;
+  function choisirVoix() {
+    if (!synth) return;
+    var toutes = synth.getVoices().filter(function (v) { return /^fr/i.test(v.lang); });
+    var france = toutes.filter(function (v) { return /fr[-_]fr/i.test(v.lang); });
+    var liste = france.length ? france : toutes;
+    voixFr = liste.filter(function (v) { return /thomas|daniel|google|amelie|amélie|audrey|aurelie|aurélie/i.test(v.name); })[0] || liste[0] || null;
+  }
+  if (synth) {
+    choisirVoix();
+    if (synth.addEventListener) synth.addEventListener('voiceschanged', choisirVoix);
+  }
+  function voixActive() { return !!synth && reglages.lecture !== 'ecrit'; }
+  function texteVisible() { return !voixActive() || reglages.lecture !== 'lu'; }
+  function amorcerVoix() { // iPhone / iPad : la première phrase doit partir d'un clic
+    if (!voixActive()) return;
+    try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); } catch (e) { /* rien */ }
+  }
+  /* Lit un texte, puis appelle fin() (une seule fois, sauf si on a été coupé entre-temps). */
+  function parler(txt, fin) {
+    var id = ++jetonParole, fait = false;
+    function finir() { if (fait || id !== jetonParole) return; fait = true; if (fin) fin(); }
+    if (!voixActive() || !txt) { setTimeout(finir, 0); return; }
+    try { synth.cancel(); } catch (e) { /* rien */ }
+    var u = new SpeechSynthesisUtterance(txt.replace(/[«»]/g, '').replace(/…/g, '...'));
+    u.lang = 'fr-FR';
+    if (voixFr) u.voice = voixFr;
+    u.rate = 1.05;
+    u.onend = finir; u.onerror = finir;
+    setTimeout(finir, 2500 + txt.length * 90); // filet de sécurité si la voix ne prévient pas
+    try { synth.speak(u); } catch (e) { finir(); }
+  }
+  function parlerApres(ms, txt, fin) {
+    var id = jetonParole;
+    setTimeout(function () { if (id === jetonParole) parler(txt, fin); }, ms);
+  }
+  function taire() {
+    jetonParole++;
+    if (synth) { try { synth.cancel(); } catch (e) { /* rien */ } }
+  }
+  /* Zone « question » : le texte, ou le micro si les questions sont seulement lues. */
+  function zoneQuestion(texte, cls, aLire) {
+    var q = el('div', 'question' + (cls ? ' ' + cls : ''));
+    if (texteVisible()) q.textContent = texte;
+    else {
+      q.classList.add('ecoute');
+      q.appendChild(el('span', 'micro', '🎙️'));
+      q.appendChild(el('span', null, 'Écoutez bien…'));
+    }
+    q.lire = function () { parler(aLire || texte); };
+    q.reveler = function () { q.className = 'question' + (cls ? ' ' + cls : ''); q.textContent = texte; };
+    return q;
+  }
+  function boutonRepeter(parent, zone) {
+    if (!voixActive()) return null;
+    var b = bouton('🔁 Répéter', 'petit', function () { zone.lire(); });
+    parent.appendChild(b);
+    return b;
   }
 
   /* ---------- Scores ---------- */
@@ -167,17 +244,18 @@
     var a = el('div', 'actions'); c.appendChild(a);
     boutonSuivant(a, 'C\'est parti !', suite);
     son.jingle();
+    parlerApres(900, 'Manche ' + num + ' : ' + titre + ' ! ' + regle + ' ' + (quip || ''));
   }
 
   /* Une question à choix.
-     o = { avance, entete, question, enorme, choix: [...], bonne, info, classeChoix, equipe, suite }
+     o = { avance, question, lecture, enorme, choix: [...], bonne, info, classeChoix, equipe, suite }
      Solo : on répond directement. À deux, sans « equipe » : on buzze, une erreur donne la main à l'autre.
      À deux, avec « equipe » : seule cette équipe répond. */
   function poserQuestion(o) {
     var c = carte();
     if (o.avance) c.appendChild(el('div', 'avance', o.avance));
-    if (o.entete) c.appendChild(o.entete);
-    c.appendChild(el('div', 'question' + (o.enorme ? ' enorme' : ''), o.question));
+    var zone = zoneQuestion(o.question, o.enorme ? 'enorme' : '', o.lecture);
+    c.appendChild(zone);
     var grille = el('div', 'choix ' + (o.classeChoix || ''));
     var boutons = o.choix.map(function (t, i) {
       var b = bouton('', '', function () { choisir(i); });
@@ -189,6 +267,7 @@
     c.appendChild(grille);
     var info = el('div', 'info'); c.appendChild(info);
     var actions = el('div', 'actions'); c.appendChild(actions);
+    boutonRepeter(actions, zone);
 
     var parBuzzer = duo() && o.equipe == null;
     var repondant = parBuzzer ? null : o.equipe;
@@ -200,6 +279,7 @@
     function choisir(i) {
       if (fini || boutons[i].disabled) return;
       if (parBuzzer && repondant == null) return;
+      taire();
       if (i === o.bonne) {
         boutons[i].classList.add('bon'); son.bon(); flash('bon');
         ajouterPoint(repondant);
@@ -215,6 +295,7 @@
         setActif(repondant);
         info.className = 'info faux';
         info.textContent = 'Raté ! La main passe à ' + nom(repondant) + '.';
+        parler(info.textContent);
         milieu('À ' + nom(repondant) + ' de répondre !');
         buzzers.forEach(function (b, j) { b.classList.toggle('appuye', j === repondant); });
         return;
@@ -224,6 +305,7 @@
     function terminer(gagne) {
       fini = true;
       compterQuestion();
+      zone.reveler();
       boutons.forEach(function (b) { b.disabled = true; });
       boutons[o.bonne].classList.add('bon');
       fermerBuzzers('');
@@ -232,14 +314,16 @@
       if (gagne && duo()) phrase = 'Point pour ' + nom(repondant) + ' !';
       if (!gagne && parBuzzer && deuxieme) phrase = 'Raté pour tout le monde !';
       info.textContent = phrase + (o.info ? ' ' + o.info : '');
+      parler(phrase + (gagne ? '' : ' La bonne réponse : ' + o.choix[o.bonne].replace(/^[^\p{L}\p{N}«…]+/u, '') + '.'));
       actions.innerHTML = '';
       boutonSuivant(actions, 'Suivant ▶', o.suite, 'jaune');
     }
 
     if (parBuzzer) {
       activerChoix(false);
-      actions.appendChild(bouton('Personne ne sait 🤷', '', function () { if (!fini) terminer(false); }));
+      actions.appendChild(bouton('Personne ne sait 🤷', '', function () { if (!fini) { taire(); terminer(false); } }));
       ouvrirBuzzers(function (i) {
+        taire();
         son.buzz();
         repondant = i;
         setActif(i);
@@ -252,7 +336,9 @@
     clavier = function (k) {
       var n = parseInt(k, 10);
       if (!fini && n >= 1 && n <= boutons.length) choisir(n - 1);
+      else if (!fini && k === 'r') zone.lire();
     };
+    zone.lire();
   }
 
   function sequence(liste, poser, suite) {
@@ -274,7 +360,9 @@
         sequence(B.nuggets, function (q, i, ensuite) {
           poserQuestion({
             avance: 'Nugget ' + (i + 1) + ' / ' + B.nuggets.length,
-            question: q.question, choix: q.choix, bonne: q.reponse, info: q.info, suite: ensuite
+            question: q.question,
+            lecture: q.question + ' ' + q.choix.map(function (c, j) { return NOMBRES[j] + ' : ' + c; }).join('. ') + '.',
+            choix: q.choix, bonne: q.reponse, info: q.info, suite: ensuite
           });
         }, suite);
       });
@@ -289,8 +377,9 @@
       function () {
         sequence(B.selOuPoivre, function (serie, s, serieSuivante) {
           var c = carte();
+          var titre = serie.a + ', ' + serie.b + ', ou les deux ?';
           c.appendChild(el('div', 'etiquette', 'Série ' + (s + 1) + ' / ' + B.selOuPoivre.length));
-          c.appendChild(el('div', 'question enorme', serie.a + ', ' + serie.b + ', ou les deux ?'));
+          c.appendChild(el('div', 'question enorme', titre));
           var a = el('div', 'actions'); c.appendChild(a);
           boutonSuivant(a, 'Envoyez !', function () {
             sequence(serie.items, function (it, i, ensuite) {
@@ -302,6 +391,7 @@
               });
             }, serieSuivante);
           });
+          parler('Série ' + (s + 1) + ' : ' + titre);
         }, suite);
       });
   }
@@ -312,7 +402,7 @@
     introManche(3, 'Menus',
       duo() ? B.menus.length + ' menus, quatre « vrai ou faux » chacun. L\'équipe qui a le moins de points choisit la première, puis chaque équipe répond à son menu, sans buzzer.'
             : B.menus.length + ' menus au choix, quatre « vrai ou faux » chacun. Choisis bien.',
-      'Vraie réplique ou réplique bidon ? Méfiez-vous, certaines fausses sont très crédibles.',
+      'Vrai ou faux ? Méfiez-vous, certaines fausses sont très crédibles.',
       function () {
         if (!duo()) return choisir(null, suite);
         var premier = etat.equipes[1].score < etat.equipes[0].score ? 1 : 0;
@@ -323,20 +413,24 @@
       setActif(eq);
       milieu(eq == null ? '' : nom(eq) + ' choisit');
       var c = carte();
-      c.appendChild(el('div', 'etiquette', eq == null ? 'Choisis ton menu' : nom(eq) + ', choisissez votre menu'));
+      var invite = eq == null ? 'Choisis ton menu' : nom(eq) + ', choisissez votre menu';
+      c.appendChild(el('div', 'etiquette', invite));
       c.appendChild(el('div', 'question', 'Quel menu ?'));
       var g = el('div', 'menus');
+      var dispo = [];
       B.menus.forEach(function (m, i) {
         var b = bouton('', 'menu-carte' + (pris.indexOf(i) >= 0 ? ' pris' : ''), function () {
           son.clic(); pris.push(i); jouer(m, eq, apres);
         });
         b.disabled = pris.indexOf(i) >= 0;
+        if (!b.disabled) dispo.push(m.nom);
         b.appendChild(el('span', 'emoji', m.emoji));
         b.appendChild(el('span', null, m.nom));
         b.appendChild(el('small', null, m.sousTitre));
         g.appendChild(b);
       });
       c.appendChild(g);
+      parler(invite + ' : ' + dispo.join(', ') + '.');
       clavier = function (k) {
         var n = parseInt(k, 10);
         if (n >= 1 && n <= B.menus.length && pris.indexOf(n - 1) < 0) g.children[n - 1].click();
@@ -346,7 +440,8 @@
       sequence(m.questions, function (q, i, ensuite) {
         poserQuestion({
           avance: m.emoji + ' ' + m.nom + ' · ' + (i + 1) + ' / ' + m.questions.length,
-          question: q.texte, choix: ['Vrai', 'Faux'], classeChoix: 'deux vf',
+          question: q.texte, lecture: 'Vrai ou faux ? ' + q.texte,
+          choix: ['Vrai', 'Faux'], classeChoix: 'deux vf',
           bonne: q.vrai ? 0 : 1, info: q.info, equipe: eq, suite: ensuite
         });
       }, apres);
@@ -381,6 +476,7 @@
       c.appendChild(el('div', 'question enorme', 'Au tour de ' + nom(eq) + ' !'));
       var a = el('div', 'actions'); c.appendChild(a);
       boutonSuivant(a, 'Top chrono ⏱️', go);
+      parler('Au tour de ' + nom(eq) + ' !');
     }
     function tour(eq, duree, fin) {
       var c = carte();
@@ -388,7 +484,7 @@
       var chrono = el('div', 'chrono'), barre = el('div');
       chrono.appendChild(barre);
       var compteur = el('div', 'addition-score', '0 bonne réponse');
-      var qEl = el('div', 'question enorme');
+      var qBloc = el('div');
       var g = el('div', 'choix deux vf');
       var bV = bouton('', 'vrai', function () { repondre(true); });
       var bF = bouton('', 'fauxv', function () { repondre(false); });
@@ -396,13 +492,17 @@
       bF.appendChild(el('span', 'touche', 'F')); bF.appendChild(document.createTextNode('Faux'));
       g.appendChild(bV); g.appendChild(bF);
       var actions = el('div', 'actions');
-      [haut, chrono, compteur, qEl, g, actions].forEach(function (x) { c.appendChild(x); });
+      [haut, chrono, compteur, qBloc, g, actions].forEach(function (x) { c.appendChild(x); });
+      var bRep = null;
 
-      var bonnes = 0, q = null, fini = false, t0 = performance.now(), dernierTic = null;
+      var bonnes = 0, q = null, zone = null, fini = false, t0 = performance.now(), dernierTic = null;
       function afficher() {
         q = prochaine();
-        qEl.textContent = q.texte;
-        qEl.style.animation = 'none'; void qEl.offsetWidth; qEl.style.animation = 'entree .2s';
+        qBloc.innerHTML = '';
+        zone = zoneQuestion(q.texte, 'enorme');
+        qBloc.appendChild(zone);
+        zone.style.animation = 'entree .2s';
+        zone.lire();
       }
       function repondre(v) {
         if (fini) return;
@@ -426,14 +526,21 @@
         fini = true;
         son.buzz();
         bV.disabled = bF.disabled = true;
-        qEl.textContent = 'Temps écoulé ! ' + bonnes + (bonnes > 1 ? ' bonnes réponses.' : ' bonne réponse.');
+        if (bRep) bRep.remove();
+        var bilan = 'Temps écoulé ! ' + bonnes + (bonnes > 1 ? ' bonnes réponses.' : ' bonne réponse.');
+        qBloc.innerHTML = '';
+        qBloc.appendChild(el('div', 'question enorme', bilan));
+        parler(bilan);
         boutonSuivant(actions, 'Suivant ▶', fin, 'jaune');
       }
       clavier = function (k) {
         if (fini) return;
         if (k === 'v' || k === '1' || k === 'arrowleft') repondre(true);
         else if (k === 'f' || k === '2' || k === 'arrowright') repondre(false);
+        else if (k === 'r' && zone) zone.lire();
       };
+      if (voixActive()) bRep = bouton('🔁 Répéter', 'petit', function () { if (zone) zone.lire(); });
+      if (bRep) actions.appendChild(bRep);
       afficher();
       requestAnimationFrame(boucle);
     }
@@ -460,11 +567,22 @@
     function lire(i) {
       if (i >= n) return repondre();
       var c = carte('mort');
+      var q = BM.questions[i];
       c.appendChild(el('div', 'etiquette', 'Question ' + (i + 1) + ' / ' + n));
-      c.appendChild(el('div', 'question enorme', BM.questions[i].question));
+      var zone = zoneQuestion(q.question, 'enorme');
+      c.appendChild(zone);
       var chrono = el('div', 'chrono'), barre = el('div');
       chrono.appendChild(barre); c.appendChild(chrono);
       son.tic();
+      if (voixActive()) {
+        // Le présentateur lit, puis on laisse 1,5 s avant la question suivante.
+        chrono.classList.add('cache');
+        var id = jetonParole + 1;
+        parler('Question ' + (i + 1) + '. ' + q.question, function () {
+          setTimeout(function () { if (id === jetonParole) lire(i + 1); }, 1500);
+        });
+        return;
+      }
       var t0 = performance.now(), d = B.dureeBurger * 1000;
       (function boucle() {
         var r = 1 - (performance.now() - t0) / d;
@@ -501,6 +619,7 @@
       c.appendChild(zone);
       var info = el('div', 'info'); c.appendChild(info);
       var actions = el('div', 'actions'); c.appendChild(actions);
+      parler('À vous ! Les ' + n + ' réponses, dans l\'ordre.');
 
       function finir(gagne) {
         fini = true;
@@ -516,6 +635,7 @@
           info.textContent = 'Le Burger de la mort a frappé ! Il fallait : ' +
             BM.questions.map(function (q) { return q.reponse; }).join(' · ');
         }
+        parler(gagne ? 'Incroyable ! Le Burger de la mort est vaincu !' : 'Le Burger de la mort a frappé !');
         boutonSuivant(actions, 'Résultats 🏆', suite);
       }
     }
@@ -529,29 +649,30 @@
     var c = carte();
     c.appendChild(el('span', 'trophee', etat.burger ? '🏆' : '🍔'));
     c.appendChild(el('h2', 'titre-manche', 'Fin du Burger Quiz'));
-    var burgerTxt;
+    var podium, commentaire = '', burgerTxt;
     if (!duo()) {
       var ratio = etat.posees ? etat.score / etat.posees : 0;
-      c.appendChild(el('div', 'podium', etat.score + ' points'));
-      c.appendChild(el('p', 'animateur',
-        ratio >= 0.85 ? 'Niveau Serge Karamazov : garde du corps de la culture absurde.' :
-        ratio >= 0.65 ? 'Très belle prestation. C\'est une bonne situation, ça.' :
-        ratio >= 0.45 ? 'C\'est pas faux. Mais c\'est pas tout à fait juste non plus.' :
-                        'Pas de bras, pas de chocolat. Une petite soirée DVD s\'impose.'));
+      podium = etat.score + ' points';
+      commentaire = ratio >= 0.85 ? 'Niveau expert : rien ne te résiste.' :
+                    ratio >= 0.65 ? 'Très belle prestation. C\'est une bonne situation, ça.' :
+                    ratio >= 0.45 ? 'C\'est pas faux. Mais c\'est pas tout à fait juste non plus.' :
+                                    'Pas de bras, pas de chocolat. On révise et on revient.';
       burgerTxt = etat.burger ? 'Et le Burger de la mort est vaincu : tu repars avec le Burger d\'or ! 🍔✨'
                               : 'Mais le Burger de la mort t\'a croqué tout cru…';
     } else {
       var a = etat.equipes[0].score, b = etat.equipes[1].score;
-      c.appendChild(el('div', 'podium',
-        a === b ? 'Égalité parfaite : ' + a + ' partout !' :
-        (a > b ? nom(0) : nom(1)) + ' remporte le Burger Quiz, ' + Math.max(a, b) + ' à ' + Math.min(a, b) + ' !'));
+      podium = a === b ? 'Égalité parfaite : ' + a + ' partout !' :
+        (a > b ? nom(0) : nom(1)) + ' remporte le Burger Quiz, ' + Math.max(a, b) + ' à ' + Math.min(a, b) + ' !';
       burgerTxt = nom(etat.burgerEquipe) + (etat.burger ? ' a vaincu le Burger de la mort et repart avec le Burger d\'or ! 🍔✨'
                                                        : ' s\'est fait manger par le Burger de la mort…');
     }
+    c.appendChild(el('div', 'podium', podium));
+    if (commentaire) c.appendChild(el('p', 'animateur', commentaire));
     c.appendChild(el('p', 'regle', burgerTxt));
     var act = el('div', 'actions'); c.appendChild(act);
     boutonSuivant(act, 'Rejouer 🔁', accueil);
     son.victoire();
+    parlerApres(1300, podium + ' ' + commentaire + ' ' + burgerTxt.replace(/[🍔✨]/gu, ''));
   }
 
   /* ---------- Accueil ---------- */
@@ -561,6 +682,25 @@
     MANCHES[i](function () { lancer(i + 1); });
   }
 
+  /* Rangée de pilules : un seul choix possible. */
+  function selecteur(titre, options, valeur, change) {
+    var bloc = el('div', 'reglage');
+    bloc.appendChild(el('div', 'reglage-titre', titre));
+    var rangee = el('div', 'pilules');
+    options.forEach(function (o) {
+      var b = bouton(o.label, 'pilule' + (o.id === valeur ? ' choisi' : ''), function () {
+        son.clic();
+        rangee.querySelectorAll('.pilule').forEach(function (x) { x.classList.remove('choisi'); });
+        b.classList.add('choisi');
+        change(o.id);
+      });
+      b.setAttribute('aria-pressed', o.id === valeur);
+      rangee.appendChild(b);
+    });
+    bloc.appendChild(rangee);
+    return bloc;
+  }
+
   function accueil() {
     etat = { mode: null, score: 0, posees: 0, equipes: [{ nom: 'Ketchup', score: 0 }, { nom: 'Mayo', score: 0 }], actif: null, burger: false, burgerEquipe: null };
     $('#manche-nom').textContent = '';
@@ -568,12 +708,31 @@
     $('#buzzers').classList.add('cache');
     fermerBuzzers('');
     majScores();
-    var c = carte();
+    var c = carte('accueil');
     var logo = el('h1', 'logo');
     logo.appendChild(el('span', 'burger', '🍔'));
-    logo.appendChild(el('span', 'texte', B.titre));
+    logo.appendChild(el('span', 'texte', 'Burger Quiz'));
     c.appendChild(logo);
-    c.appendChild(el('div', 'sous-logo', B.sousTitre));
+    var sous = el('div', 'sous-logo', THEMES[reglages.theme].sousTitre);
+    c.appendChild(sous);
+
+    var reglagesBloc = el('div', 'reglages');
+    reglagesBloc.appendChild(selecteur('Version', [
+      { id: 'repliques', label: '🎬 Spécial répliques' },
+      { id: 'classique', label: '🍔 Classique' }
+    ], reglages.theme, function (v) { reglages.theme = v; sauverReglages(); sous.textContent = THEMES[v].sousTitre; }));
+    if (synth) {
+      reglagesBloc.appendChild(selecteur('Questions', [
+        { id: 'ecrit', label: '📝 Écrites' },
+        { id: 'lu', label: '🎙️ Lues par le présentateur' },
+        { id: 'lu-ecrit', label: '🎙️📝 Lues et écrites' }
+      ], reglages.lecture, function (v) {
+        reglages.lecture = v; sauverReglages();
+        if (v !== 'ecrit') { amorcerVoix(); parler('Bonsoir, et bienvenue au Burger Quiz !'); } else taire();
+      }));
+    }
+    c.appendChild(reglagesBloc);
+
     var zone = el('div');
     var modes = el('div', 'modes');
     var bSolo = bouton('', 'mode jaune gros', function () { son.jingle(); demarrer('solo'); });
@@ -593,8 +752,9 @@
       var champs = ['Ketchup 🍅', 'Mayo 🥚'].map(function (lib, i) {
         var l = el('label', null, lib);
         var inp = el('input');
+        inp.id = 'nom-equipe-' + i;
         inp.placeholder = i ? 'Mayo' : 'Ketchup';
-        inp.maxLength = 16;
+        inp.maxLength = 24;
         l.appendChild(inp); noms.appendChild(l);
         return inp;
       });
@@ -611,6 +771,8 @@
   }
 
   function demarrer(mode, noms) {
+    B = THEMES[reglages.theme];
+    amorcerVoix();
     etat.mode = mode;
     if (noms) etat.equipes.forEach(function (e, i) { if (noms[i]) e.nom = noms[i]; });
     $('#logo-mini').classList.remove('cache');

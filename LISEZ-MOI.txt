@@ -32,4 +32,6 @@ METTRE EN LIGNE (quand c'est fini)
 BURGER QUIZ (jeu à part, spécial répliques de films)
   Ouvrir burger-quiz.html. Solo, ou à deux sur le même iPad (Ketchup contre Mayo, buzzers en bas).
   5 manches : Nuggets, Sel ou Poivre, Menus, L'Addition, Burger de la mort.
-  Questions à modifier dans data/burger-quiz.js. Aller direct à une manche : burger-quiz.html?manche=4
+  Deux versions : « Spécial répliques » (data/burger-quiz.js) et « Classique » (data/burger-quiz-classique.js).
+  Option présentateur : les questions sont lues à voix haute (voix du navigateur), écrites ou les deux.
+  Aller direct à une manche : burger-quiz.html?manche=4

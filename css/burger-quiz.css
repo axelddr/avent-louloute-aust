@@ -118,6 +118,17 @@ body {
 .info.faux { color: var(--rouge); }
 .actions { margin-top: 16px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 
+/* Accueil : réglages */
+.reglages { display: flex; flex-direction: column; gap: 10px; align-items: center; margin: 0 auto 16px; }
+.reglage { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: center; }
+.reglage-titre { font-weight: 900; font-size: 15px; opacity: .7; }
+.pilules { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.btn.pilule { font-size: clamp(14px, 1.8vw, 17px); padding: 8px 14px; border-radius: 999px; box-shadow: 2px 2px 0 var(--noir); border-width: 3px; }
+.btn.pilule.choisi { background: var(--noir); color: var(--jaune); }
+.btn.petit { font-size: 15px; padding: 8px 14px; box-shadow: 2px 2px 0 var(--noir); border-width: 3px; }
+.question.ecoute { display: flex; align-items: center; justify-content: center; gap: 12px; opacity: .8; }
+.question.ecoute .micro { font-size: 1.6em; animation: rebond 1.2s ease-in-out infinite; }
+
 /* Accueil : choix du mode */
 .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 640px; margin: 0 auto; }
 .mode { display: flex; flex-direction: column; gap: 4px; align-items: center; }
