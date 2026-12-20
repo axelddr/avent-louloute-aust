@@ -140,20 +140,41 @@
     if (!voixActive()) return;
     try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); } catch (e) { /* rien */ }
   }
-  /* Lit un texte, puis appelle fin() (une seule fois, sauf si on a été coupé entre-temps). */
+  /* Découpe en phrases : les navigateurs coupent parfois les textes longs. */
+  function decouper(txt) {
+    var propre = txt.replace(/[«»]/g, '').replace(/…/g, '...').replace(/\s+/g, ' ').trim();
+    var morceaux = propre.match(/[^.!?]+[.!?]*\s*/g) || [propre];
+    return morceaux.map(function (m) { return m.trim(); }).filter(function (m) { return m.length > 0; });
+  }
+  var enCours = []; // on garde les phrases en mémoire, sinon Safari peut les oublier en route
+  function occupe() {
+    try { return synth.speaking || synth.pending; } catch (e) { return false; }
+  }
+  /* Lit un texte, puis appelle fin() (une seule fois, sauf si on a été coupé entre-temps).
+     Safari et Chrome avalent une phrase lancée juste après cancel() : on attend un peu après une coupure. */
   function parler(txt, fin) {
     var id = ++jetonParole, fait = false;
     function finir() { if (fait || id !== jetonParole) return; fait = true; if (fin) fin(); }
     if (!voixActive() || !txt) { setTimeout(finir, 0); return; }
-    try { synth.cancel(); } catch (e) { /* rien */ }
     if (!voixFr) choisirVoix();
-    var u = new SpeechSynthesisUtterance(txt.replace(/[«»]/g, '').replace(/…/g, '...'));
-    u.lang = voixFr ? voixFr.lang : 'fr-FR';
-    if (voixFr) u.voice = voixFr;
-    u.rate = 1.05;
-    u.onend = finir; u.onerror = finir;
-    setTimeout(finir, 2500 + txt.length * 90); // filet de sécurité si la voix ne prévient pas
-    try { synth.speak(u); } catch (e) { finir(); }
+    var coupe = occupe();
+    if (coupe) { try { synth.cancel(); } catch (e) { /* rien */ } }
+    var morceaux = decouper(txt);
+    setTimeout(function () {
+      if (id !== jetonParole) return;
+      try { if (synth.paused) synth.resume(); } catch (e) { /* rien */ }
+      enCours = morceaux.map(function (m, i) {
+        var u = new SpeechSynthesisUtterance(m);
+        u.lang = voixFr ? voixFr.lang : 'fr-FR';
+        if (voixFr) u.voice = voixFr;
+        u.rate = 1.05;
+        if (i === morceaux.length - 1) u.onend = finir;
+        u.onerror = function (e) { if (!e || (e.error !== 'interrupted' && e.error !== 'canceled')) finir(); };
+        return u;
+      });
+      enCours.forEach(function (u) { try { synth.speak(u); } catch (e) { finir(); } });
+    }, coupe ? 180 : 30);
+    setTimeout(finir, 3000 + txt.length * 90); // filet de sécurité si la voix ne prévient pas
   }
   function parlerApres(ms, txt, fin) {
     var id = jetonParole;
@@ -161,7 +182,7 @@
   }
   function taire() {
     jetonParole++;
-    if (synth) { try { synth.cancel(); } catch (e) { /* rien */ } }
+    if (synth && occupe()) { try { synth.cancel(); } catch (e) { /* rien */ } }
   }
   /* Zone « question » : le texte, ou le micro si les questions sont seulement lues. */
   function zoneQuestion(texte, cls, aLire) {
