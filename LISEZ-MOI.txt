@@ -28,3 +28,8 @@ METTRE EN LIGNE (quand c'est fini)
   Netlify Drop (app.netlify.com/drop) : glisser le dossier calendrier-avent entier
   -> on obtient un lien à envoyer. Ou GitHub Pages, ou demander à Claude de le publier.
   Le déblocage se fait selon la date de l'iPad (1er au 24 décembre de CONFIG.annee).
+
+BURGER QUIZ (jeu à part, spécial répliques de films)
+  Ouvrir burger-quiz.html. Solo, ou à deux sur le même iPad (Ketchup contre Mayo, buzzers en bas).
+  5 manches : Nuggets, Sel ou Poivre, Menus, L'Addition, Burger de la mort.
+  Questions à modifier dans data/burger-quiz.js. Aller direct à une manche : burger-quiz.html?manche=4

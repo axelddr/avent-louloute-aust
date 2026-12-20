@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#c8141b">
+<title>Burger Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="css/burger-quiz.css">
+</head>
+<body>
+
+<div id="app">
+  <header id="bandeau">
+    <div id="logo-mini" class="cache"><span>🍔</span> Burger Quiz</div>
+    <div id="manche-nom"></div>
+    <div id="scores"></div>
+  </header>
+  <main id="scene"></main>
+  <div id="buzzers" class="cache">
+    <button class="buzzer" data-equipe="0"><span class="buzzer-nom"></span><small>touche Q</small></button>
+    <div id="buzzers-milieu"></div>
+    <button class="buzzer" data-equipe="1"><span class="buzzer-nom"></span><small>touche M</small></button>
+  </div>
+</div>
+<div id="flash"></div>
+
+<script src="data/burger-quiz.js"></script>
+<script src="js/burger-quiz.js"></script>
+</body>
+</html>

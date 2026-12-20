@@ -1,0 +1,200 @@
+:root {
+  --rouge: #c8141b;
+  --rouge-fonce: #8f0c12;
+  --jaune: #ffd21f;
+  --noir: #1d1410;
+  --creme: #fff6df;
+  --vert: #2fa35a;
+  --ketchup: #e8282f;
+  --mayo: #ffe684;
+  --trait: 4px solid var(--noir);
+  --relief: 6px 6px 0 var(--noir);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  font-family: 'Nunito', system-ui, sans-serif; color: var(--noir);
+  -webkit-user-select: none; user-select: none; touch-action: manipulation;
+  background: var(--rouge);
+}
+body {
+  background:
+    radial-gradient(circle at 50% 45%, rgba(255, 210, 31, .25), transparent 60%),
+    repeating-conic-gradient(from 0deg at 50% 45%, var(--rouge) 0 10deg, #b10f16 10deg 20deg);
+}
+.cache { display: none !important; }
+
+#app {
+  height: 100%; display: flex; flex-direction: column;
+  padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+           max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+}
+
+/* ---------- Bandeau ---------- */
+#bandeau { display: flex; align-items: center; gap: 12px; min-height: 52px; }
+#logo-mini {
+  font-family: 'Luckiest Guy', 'Nunito', sans-serif; font-size: 24px; color: var(--jaune);
+  -webkit-text-stroke: 1.5px var(--noir); text-shadow: 3px 3px 0 var(--noir); letter-spacing: 1px;
+}
+#manche-nom {
+  flex: 1; text-align: center; color: #fff; font-weight: 900; font-size: clamp(15px, 2.2vw, 22px);
+  text-shadow: 0 2px 0 var(--rouge-fonce);
+}
+#scores { display: flex; gap: 10px; }
+.score {
+  background: var(--creme); border: var(--trait); border-radius: 14px; box-shadow: 3px 3px 0 var(--noir);
+  padding: 4px 14px; font-weight: 900; font-size: clamp(15px, 2vw, 20px); white-space: nowrap;
+  transition: transform .2s, background .2s;
+}
+.score b { font-family: 'Luckiest Guy', sans-serif; font-size: 1.25em; margin-left: 6px; font-weight: 400; }
+.score.ketchup { background: var(--ketchup); color: #fff; }
+.score.mayo { background: var(--mayo); }
+.score.actif { transform: scale(1.12); outline: 4px solid var(--jaune); }
+.score.pop { animation: pop .45s; }
+@keyframes pop { 40% { transform: scale(1.3); } }
+
+/* ---------- Scène ---------- */
+#scene { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 8px 0; }
+
+.carte {
+  width: min(900px, 100%); max-height: 100%; overflow-y: auto;
+  background: var(--creme); border: var(--trait); border-radius: 26px; box-shadow: var(--relief);
+  padding: clamp(16px, 3vw, 32px); text-align: center;
+  animation: entree .35s cubic-bezier(.2, 1.4, .4, 1);
+}
+@keyframes entree { from { transform: scale(.85) rotate(-1.5deg); opacity: 0; } }
+
+.logo { margin: 0 0 6px; line-height: .9; }
+.logo .burger { font-size: clamp(60px, 11vw, 110px); display: block; animation: rebond 1.6s ease-in-out infinite; }
+.logo .texte {
+  font-family: 'Luckiest Guy', sans-serif; font-weight: 400; font-size: clamp(46px, 9vw, 96px);
+  color: var(--jaune); -webkit-text-stroke: 3px var(--noir); text-shadow: 6px 6px 0 var(--noir); letter-spacing: 2px;
+}
+@keyframes rebond { 50% { transform: translateY(-8px) rotate(-4deg); } }
+.sous-logo { font-weight: 900; font-size: clamp(16px, 2.4vw, 24px); margin: 10px 0 18px; }
+
+.etiquette {
+  display: inline-block; background: var(--noir); color: var(--jaune); font-weight: 900;
+  padding: 4px 14px; border-radius: 999px; font-size: clamp(13px, 1.6vw, 16px); margin-bottom: 12px;
+}
+.titre-manche {
+  font-family: 'Luckiest Guy', sans-serif; font-weight: 400; font-size: clamp(38px, 7vw, 72px); margin: 4px 0 8px;
+  color: var(--rouge); -webkit-text-stroke: 2px var(--noir); text-shadow: 4px 4px 0 var(--noir);
+}
+.regle { font-size: clamp(16px, 2.2vw, 21px); line-height: 1.4; max-width: 640px; margin: 0 auto 18px; }
+.animateur { font-style: italic; font-size: clamp(15px, 2vw, 19px); margin: 0 auto 18px; opacity: .85; }
+.animateur::before { content: '🎙️ '; font-style: normal; }
+
+.question { font-weight: 900; font-size: clamp(21px, 3.3vw, 34px); line-height: 1.25; margin: 2px 0 18px; }
+.question.enorme { font-size: clamp(26px, 4.6vw, 46px); }
+.avance { font-weight: 700; opacity: .6; margin-bottom: 6px; font-size: clamp(13px, 1.6vw, 16px); }
+
+.choix { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.choix.trois { grid-template-columns: 1fr 1fr 1fr; }
+.choix.deux { grid-template-columns: 1fr 1fr; }
+
+.btn {
+  font: inherit; font-weight: 900; font-size: clamp(16px, 2.3vw, 22px); color: var(--noir);
+  background: #fff; border: var(--trait); border-radius: 16px; box-shadow: 4px 4px 0 var(--noir);
+  padding: 14px 16px; cursor: pointer; transition: transform .08s, box-shadow .08s, background .2s, opacity .2s;
+}
+.btn:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--noir); }
+.btn:disabled { cursor: default; }
+.choix .btn:disabled:not(.bon):not(.faux) { opacity: .45; }
+.btn .touche { opacity: .4; font-size: .75em; margin-right: 6px; }
+.btn.bon { background: var(--vert); color: #fff; animation: popbtn .4s; }
+@keyframes popbtn { 40% { transform: scale(1.05); } }
+.btn.faux { background: #6b6b6b; color: #fff; text-decoration: line-through; }
+.btn.jaune { background: var(--jaune); }
+.btn.rouge { background: var(--rouge); color: #fff; }
+.btn.gros { font-size: clamp(20px, 3vw, 30px); padding: 16px 34px; }
+.btn.vrai { background: #e9ffe9; }
+.btn.fauxv { background: #ffe6e6; }
+
+.info { min-height: 1.4em; margin: 16px 0 0; font-size: clamp(15px, 2vw, 19px); font-weight: 700; }
+.info.bon { color: var(--vert); }
+.info.faux { color: var(--rouge); }
+.actions { margin-top: 16px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+/* Accueil : choix du mode */
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 640px; margin: 0 auto; }
+.mode { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.mode small { font-weight: 700; font-size: .7em; opacity: .75; }
+.noms { display: flex; gap: 12px; justify-content: center; margin: 4px 0 6px; flex-wrap: wrap; }
+.noms label { font-weight: 900; display: flex; flex-direction: column; gap: 4px; text-align: left; }
+.noms input {
+  font: inherit; font-weight: 900; font-size: 20px; padding: 10px 14px; width: 220px;
+  border: var(--trait); border-radius: 14px; -webkit-user-select: text; user-select: text;
+}
+.noms label:first-child input { background: #ffd9da; }
+.noms label:last-child input { background: var(--mayo); }
+
+/* Sel ou Poivre */
+.sop-entete { display: flex; gap: 10px; justify-content: center; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+.sop-entete span { font-weight: 900; font-size: clamp(14px, 1.8vw, 18px); background: #fff; border: 3px solid var(--noir); border-radius: 999px; padding: 4px 14px; }
+
+/* Menus */
+.menus { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.menu-carte { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 10px; }
+.menu-carte .emoji { font-size: clamp(40px, 6vw, 60px); }
+.menu-carte small { font-weight: 700; font-size: .7em; opacity: .7; }
+.menu-carte.pris { opacity: .3; text-decoration: line-through; }
+
+/* Addition */
+.chrono { height: 18px; border: var(--trait); border-radius: 999px; overflow: hidden; background: #fff; margin: 4px 0 14px; }
+.chrono div { height: 100%; width: 100%; background: var(--jaune); transform-origin: left; }
+.chrono.urgent div { background: var(--rouge); }
+.addition-score { font-family: 'Luckiest Guy', sans-serif; font-size: clamp(28px, 4vw, 40px); }
+.choix.vf .btn { font-size: clamp(24px, 4vw, 38px); padding: 22px 10px; }
+
+/* Burger de la mort */
+.carte.mort { background: #2a1c16; color: var(--creme); }
+.carte.mort .titre-manche { color: var(--noir); -webkit-text-stroke: 2px var(--jaune); text-shadow: 4px 4px 0 var(--rouge); }
+.carte.mort .etiquette { background: var(--rouge); color: #fff; }
+.carte.mort .info.faux { color: #ff9b9b; }
+.carte.mort .info.bon { color: #7be3a0; }
+.cases { display: flex; gap: 8px; justify-content: center; margin: 6px 0 16px; flex-wrap: wrap; }
+.case {
+  min-width: 120px; padding: 10px; border: 3px dashed var(--jaune); border-radius: 14px; font-weight: 900;
+  font-size: clamp(13px, 1.7vw, 17px); color: var(--jaune);
+}
+.case.rempli { border-style: solid; background: var(--vert); color: #fff; border-color: var(--noir); }
+.etiquettes { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.etiquettes .btn { font-size: clamp(14px, 1.9vw, 19px); padding: 10px 14px; }
+.etiquettes .btn.utilise { visibility: hidden; }
+
+/* Fin */
+.podium { font-size: clamp(20px, 3vw, 28px); font-weight: 900; margin: 8px 0; }
+.trophee { font-size: clamp(60px, 10vw, 100px); display: block; animation: rebond 1.4s ease-in-out infinite; }
+
+/* ---------- Buzzers (à deux) ---------- */
+#buzzers { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 6px; }
+#buzzers-milieu { flex: 1; text-align: center; color: #fff; font-weight: 900; font-size: clamp(16px, 2.4vw, 24px); text-shadow: 0 2px 0 var(--rouge-fonce); }
+.buzzer {
+  width: clamp(110px, 16vw, 160px); height: clamp(90px, 12vw, 120px); border-radius: 50% / 45%;
+  border: var(--trait); box-shadow: 0 8px 0 var(--noir); font: inherit; font-weight: 900; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-size: clamp(15px, 2vw, 20px); transition: transform .08s, box-shadow .08s, opacity .2s, filter .2s;
+}
+.buzzer small { font-size: .6em; opacity: .6; }
+.buzzer[data-equipe="0"] { background: var(--ketchup); color: #fff; }
+.buzzer[data-equipe="1"] { background: var(--mayo); }
+.buzzer:disabled { opacity: .35; filter: grayscale(.6); cursor: default; }
+.buzzer.appuye:disabled { opacity: 1; filter: none; }
+.buzzer.appuye { transform: translateY(6px); box-shadow: 0 2px 0 var(--noir); outline: 5px solid var(--jaune); }
+
+#flash { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .35s; }
+#flash.bon { background: rgba(47, 163, 90, .35); opacity: 1; transition: none; }
+#flash.faux { background: rgba(0, 0, 0, .35); opacity: 1; transition: none; }
+
+@media (max-width: 640px) {
+  .choix, .choix.trois, .modes, .menus { grid-template-columns: 1fr; }
+  #logo-mini { display: none; }
+}
+@media (max-height: 560px) {
+  .logo .burger { font-size: 48px; }
+  .btn { padding: 10px 12px; }
+  .regle { margin-bottom: 10px; }
+}
