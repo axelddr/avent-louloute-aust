@@ -15,11 +15,12 @@
   var buzzActif = null;   // fonction (équipe) quand les buzzers sont ouverts
 
   /* Réglages gardés d'une partie à l'autre (et dans le navigateur si possible) */
-  var reglages = { theme: 'repliques', lecture: 'ecrit' };
+  var reglages = { theme: 'repliques', lecture: 'ecrit', voix: '' };
   try {
     var sauve = JSON.parse(localStorage.getItem('burgerQuiz.reglages') || '{}');
     if (THEMES[sauve.theme]) reglages.theme = sauve.theme;
     if (['ecrit', 'lu', 'lu-ecrit'].indexOf(sauve.lecture) >= 0) reglages.lecture = sauve.lecture;
+    if (typeof sauve.voix === 'string') reglages.voix = sauve.voix;
   } catch (e) { /* pas de stockage : tant pis */ }
   function sauverReglages() {
     try { localStorage.setItem('burgerQuiz.reglages', JSON.stringify(reglages)); } catch (e) { /* rien */ }
@@ -107,16 +108,31 @@
   /* ---------- Le présentateur (synthèse vocale du navigateur) ---------- */
   var synth = window.speechSynthesis || null;
   var voixFr = null, jetonParole = 0;
+  var REGIONS = { FR: 'France', CA: 'Canada', BE: 'Belgique', CH: 'Suisse', LU: 'Luxembourg' };
+  // Voix « gadget » de macOS (Grandma, Rocko, Bubbles…) : à éviter par défaut.
+  var GADGETS = /eddy|flo\b|grand(ma|pa)|jacques|reed|rocko|sandy|shelley|bahh|bells|boing|bubbles|cellos|wobble|zarvox|trinoids|whisper|organ|jester|superstar|bad news|good news|albert|fred|junior|kathy|ralph/i;
+  function region(v) { var m = /^fr[-_]([a-z]{2})/i.exec(v.lang); return m ? m[1].toUpperCase() : ''; }
+  function noteVoix(v) {
+    var n = 0, r = region(v);
+    if (r === 'FR') n += 100; else if (r === 'BE' || r === 'CH') n += 30;
+    if (/thomas|audrey|aur[ée]lie|marie|google/i.test(v.name)) n += 30;
+    if (/am[ée]lior|enhanced|premium|siri/i.test(v.name)) n += 15;
+    if (GADGETS.test(v.name)) n -= 80;
+    return n;
+  }
+  function voixFrancaises() {
+    if (!synth) return [];
+    return synth.getVoices().filter(function (v) { return /^fr/i.test(v.lang); })
+      .sort(function (a, b) { return noteVoix(b) - noteVoix(a); });
+  }
   function choisirVoix() {
-    if (!synth) return;
-    var toutes = synth.getVoices().filter(function (v) { return /^fr/i.test(v.lang); });
-    var france = toutes.filter(function (v) { return /fr[-_]fr/i.test(v.lang); });
-    var liste = france.length ? france : toutes;
-    voixFr = liste.filter(function (v) { return /thomas|daniel|google|amelie|amélie|audrey|aurelie|aurélie/i.test(v.name); })[0] || liste[0] || null;
+    var liste = voixFrancaises();
+    voixFr = liste.filter(function (v) { return v.voiceURI === reglages.voix; })[0] || liste[0] || null;
   }
   if (synth) {
     choisirVoix();
     if (synth.addEventListener) synth.addEventListener('voiceschanged', choisirVoix);
+    else synth.onvoiceschanged = choisirVoix;
   }
   function voixActive() { return !!synth && reglages.lecture !== 'ecrit'; }
   function texteVisible() { return !voixActive() || reglages.lecture !== 'lu'; }
@@ -130,8 +146,9 @@
     function finir() { if (fait || id !== jetonParole) return; fait = true; if (fin) fin(); }
     if (!voixActive() || !txt) { setTimeout(finir, 0); return; }
     try { synth.cancel(); } catch (e) { /* rien */ }
+    if (!voixFr) choisirVoix();
     var u = new SpeechSynthesisUtterance(txt.replace(/[«»]/g, '').replace(/…/g, '...'));
-    u.lang = 'fr-FR';
+    u.lang = voixFr ? voixFr.lang : 'fr-FR';
     if (voixFr) u.voice = voixFr;
     u.rate = 1.05;
     u.onend = finir; u.onerror = finir;
@@ -729,7 +746,34 @@
       ], reglages.lecture, function (v) {
         reglages.lecture = v; sauverReglages();
         if (v !== 'ecrit') { amorcerVoix(); parler('Bonsoir, et bienvenue au Burger Quiz !'); } else taire();
+        blocVoix.classList.toggle('cache', v === 'ecrit');
       }));
+      // Choix de la voix du présentateur
+      var blocVoix = el('div', 'reglage' + (reglages.lecture === 'ecrit' ? ' cache' : ''));
+      blocVoix.appendChild(el('div', 'reglage-titre', 'Voix'));
+      var menuVoix = el('select', 'choix-voix');
+      menuVoix.id = 'voix-presentateur';
+      var remplir = function () {
+        var liste = voixFrancaises();
+        choisirVoix();
+        menuVoix.innerHTML = '';
+        liste.forEach(function (v) {
+          var o = el('option', null, v.name.replace(/\s*\(.*\)\s*$/, '') + ' · ' + (REGIONS[region(v)] || v.lang));
+          o.value = v.voiceURI;
+          if (voixFr && v.voiceURI === voixFr.voiceURI) o.selected = true;
+          menuVoix.appendChild(o);
+        });
+        if (!liste.length) menuVoix.appendChild(el('option', null, 'Voix française par défaut'));
+      };
+      remplir();
+      if (synth.addEventListener) synth.addEventListener('voiceschanged', remplir);
+      menuVoix.addEventListener('change', function () {
+        reglages.voix = menuVoix.value; sauverReglages(); choisirVoix();
+        parler('Bonsoir, et bienvenue au Burger Quiz !');
+      });
+      blocVoix.appendChild(menuVoix);
+      blocVoix.appendChild(bouton('▶ Tester', 'pilule', function () { amorcerVoix(); parler('Bonsoir, et bienvenue au Burger Quiz !'); }));
+      reglagesBloc.appendChild(blocVoix);
     }
     c.appendChild(reglagesBloc);
 
