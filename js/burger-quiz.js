@@ -118,6 +118,7 @@
     if (/thomas|audrey|aur[ée]lie|marie|google/i.test(v.name)) n += 30;
     if (/am[ée]lior|enhanced|premium|siri/i.test(v.name)) n += 15;
     if (GADGETS.test(v.name)) n -= 80;
+    if (v.localService) n += 40; // les voix en ligne échouent souvent sans rien dire
     return n;
   }
   function voixFrancaises() {
@@ -125,8 +126,9 @@
     return synth.getVoices().filter(function (v) { return /^fr/i.test(v.lang); })
       .sort(function (a, b) { return noteVoix(b) - noteVoix(a); });
   }
+  var voixKO = {}; // voix qui ont échoué pendant cette partie
   function choisirVoix() {
-    var liste = voixFrancaises();
+    var liste = voixFrancaises().filter(function (v) { return !voixKO[v.voiceURI]; });
     voixFr = liste.filter(function (v) { return v.voiceURI === reglages.voix; })[0] || liste[0] || null;
   }
   if (synth) {
@@ -166,36 +168,45 @@
     return voixFr;
   }
   /* Envoie les phrases au moteur. Si rien ne démarre (moteur coincé), on réessaie une fois,
-     puis on affiche un bouton pour relancer la voix d'un clic. */
-  function envoyer(morceaux, id, finir, essai) {
-    if (id !== jetonParole) return;
-    var demarre = false, v = voixCourante();
+     puis on affiche un bouton pour relancer la voix d'un clic. Si une voix est en panne,
+     on la met de côté et on relit avec la suivante. */
+  function envoyer(p, essai) {
+    if (p.id !== jetonParole) return;
+    var gen = ++p.gen, demarre = false, v = voixCourante();
     try { if (synth.paused) synth.resume(); } catch (e) { /* rien */ }
-    enCours = morceaux.map(function (m, i) {
+    enCours = p.morceaux.map(function (m, i) {
       var u = new SpeechSynthesisUtterance(m);
       u.lang = v ? v.lang : 'fr-FR';
       if (v) u.voice = v;
       u.rate = 1.05;
       u.onstart = function () { demarre = true; alerteVoix(false); };
-      if (i === morceaux.length - 1) u.onend = function () { demarre = true; finir(); };
+      if (i === p.morceaux.length - 1) u.onend = function () { demarre = true; p.finir(); };
       u.onerror = function (e) {
-        if (e && (e.error === 'interrupted' || e.error === 'canceled')) return;
-        if (essai < 1) return; // le chien de garde va réessayer
-        finir();
+        var err = e && e.error;
+        if (err === 'interrupted' || err === 'canceled') return;
+        if (p.id !== jetonParole || p.gen !== gen) return;
+        if (!p.reessai && voixFr) { // voix en panne : on passe à la suivante
+          p.reessai = true; voixKO[voixFr.voiceURI] = 1; choisirVoix();
+          try { synth.cancel(); } catch (x) { /* rien */ }
+          derniereCoupure = Date.now();
+          setTimeout(function () { envoyer(p, essai); }, 250);
+          return;
+        }
+        p.finir();
       };
       return u;
     });
     enCours.forEach(function (u) { try { synth.speak(u); } catch (e) { /* le chien de garde s'en charge */ } });
     setTimeout(function () {
-      if (id !== jetonParole || demarre) return;
+      if (p.id !== jetonParole || p.gen !== gen || demarre) return;
       if (essai === 0) {
         try { synth.cancel(); } catch (e) { /* rien */ }
         derniereCoupure = Date.now();
-        setTimeout(function () { envoyer(morceaux, id, finir, 1); }, 300);
+        setTimeout(function () { envoyer(p, 1); }, 300);
       } else if (essai === 1) {
         alerteVoix(true, function () { // appelé depuis un clic : le navigateur l'autorise
           try { synth.cancel(); } catch (e) { /* rien */ }
-          envoyer(morceaux, id, finir, 2);
+          envoyer(p, 2);
         });
       }
     }, 1500);
@@ -219,10 +230,10 @@
     function finir() { if (fait || id !== jetonParole) return; fait = true; if (fin) fin(); }
     if (!voixActive() || !txt) { setTimeout(finir, 0); return; }
     couper();
-    var morceaux = decouper(txt);
+    var p = { id: id, morceaux: decouper(txt), finir: finir, reessai: false, gen: 0 };
     var attente = Math.max(0, 250 - (Date.now() - derniereCoupure));
-    if (attente === 0) envoyer(morceaux, id, finir, 0); // tout de suite : garde l'autorisation du clic
-    else setTimeout(function () { envoyer(morceaux, id, finir, 0); }, attente);
+    if (attente === 0) envoyer(p, 0); // tout de suite : garde l'autorisation du clic
+    else setTimeout(function () { envoyer(p, 0); }, attente);
     setTimeout(finir, 4000 + txt.length * 90); // filet de sécurité si la voix ne prévient jamais
   }
   function parlerApres(ms, txt, fin) {
