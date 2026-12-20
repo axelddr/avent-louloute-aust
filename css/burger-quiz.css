@@ -136,7 +136,7 @@ body {
 .sop-entete span { font-weight: 900; font-size: clamp(14px, 1.8vw, 18px); background: #fff; border: 3px solid var(--noir); border-radius: 999px; padding: 4px 14px; }
 
 /* Menus */
-.menus { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.menus { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
 .menu-carte { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 10px; }
 .menu-carte .emoji { font-size: clamp(40px, 6vw, 60px); }
 .menu-carte small { font-weight: 700; font-size: .7em; opacity: .7; }

@@ -310,8 +310,8 @@
   function menus(suite) {
     var pris = [];
     introManche(3, 'Menus',
-      duo() ? 'Trois menus, quatre « vrai ou faux » chacun. L\'équipe qui a le moins de points choisit la première, puis chaque équipe répond à son menu, sans buzzer.'
-            : 'Trois menus au choix, quatre « vrai ou faux » chacun. Choisis bien.',
+      duo() ? B.menus.length + ' menus, quatre « vrai ou faux » chacun. L\'équipe qui a le moins de points choisit la première, puis chaque équipe répond à son menu, sans buzzer.'
+            : B.menus.length + ' menus au choix, quatre « vrai ou faux » chacun. Choisis bien.',
       'Vraie réplique ou réplique bidon ? Méfiez-vous, certaines fausses sont très crédibles.',
       function () {
         if (!duo()) return choisir(null, suite);

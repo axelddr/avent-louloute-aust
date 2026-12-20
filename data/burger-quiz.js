@@ -4,9 +4,9 @@
 
    5 manches, dans l'ordre :
      1. nuggets       : QCM à 4 choix.          { question, choix: [...], reponse: index, info (optionnel) }
-     2. selOuPoivre   : 2 séries « A, B ou les deux ? ».
+     2. selOuPoivre   : des séries « A, B ou les deux ? ».
                         { a: "...", b: "...", items: [{ texte, reponse: "a" | "b" | "deux", info }] }
-     3. menus         : 3 menus au choix, chacun 4 questions « vrai ou faux ».
+     3. menus         : des menus au choix (un par équipe à deux), chacun 4 questions « vrai ou faux ».
                         { nom, emoji, sousTitre, questions: [{ texte, vrai: true | false, info }] }
      4. addition      : vrai ou faux en rafale, contre la montre (mélangé à chaque partie).
                         { texte, vrai: true | false }
@@ -48,7 +48,13 @@ window.BURGER = {
       choix: ["Le feu", "La recette du shampooing", "La recette du rougail", "Un mammouth"], reponse: 1 },
     { question: "Dans Mandibules (avec les deux du Palmashow), qu'est-ce qu'ils veulent dresser ?",
       choix: ["Un chien qui parle", "Une mouche géante", "Un pigeon voyageur", "Un mammouth"], reponse: 1,
-      info: "Elle s'appelle Dominique." }
+      info: "Elle s'appelle Dominique." },
+    { question: "Complète : « Le fil rouge sur le bouton rouge… »",
+      choix: ["… et ça fait boum !", "… le fil vert sur le bouton vert !", "… le fil bleu dans la prise !", "… et on court !"], reponse: 1,
+      info: "Mais où est donc passée la septième compagnie ?" },
+    { question: "Dans la 7e compagnie, quel est le grade de Chaudard ?",
+      choix: ["Général", "Caporal", "Sergent-chef", "Colonel"], reponse: 2,
+      info: "Le sergent-chef Chaudard, joué par Pierre Mondy." }
   ],
 
   selOuPoivre: [
@@ -69,6 +75,16 @@ window.BURGER = {
         { texte: "Le planté du bâton", reponse: "a" },
         { texte: "« Okayyy ! »", reponse: "b", info: "Jacquouille la Fripouille." },
         { texte: "Marie-Anne Chazel", reponse: "deux", info: "Gigi dans Les Bronzés, Ginette dans Les Visiteurs." }
+      ] },
+    { a: "La 7e compagnie", b: "OSS 117",
+      items: [
+        { texte: "« Le fil rouge sur le bouton rouge… »", reponse: "a" },
+        { texte: "« Comment est votre blanquette ? »", reponse: "b" },
+        { texte: "Pierre Mondy", reponse: "a", info: "Le sergent-chef Chaudard." },
+        { texte: "Jean Dujardin", reponse: "b" },
+        { texte: "La débâcle de 1940", reponse: "a" },
+        { texte: "Un chef persuadé d'avoir tout compris", reponse: "deux", info: "Chaudard et Hubert, même combat." },
+        { texte: "« J'aime me beurrer la biscotte. »", reponse: "b" }
       ] }
   ],
 
@@ -94,6 +110,13 @@ window.BURGER = {
         { texte: "« Le beurre, c'est la mort. » est une vraie réplique.", vrai: false, info: "Le gras, c'est la vie !" },
         { texte: "« Le gras, c'est la vie. » est une vraie réplique.", vrai: true },
         { texte: "Arthur est surnommé « l'homme le plus classe du monde ».", vrai: false, info: "Ça, c'est George Abitbol." }
+      ] },
+    { nom: "Menu Chaudard", emoji: "🪖", sousTitre: "La 7e compagnie",
+      questions: [
+        { texte: "« Le fil rouge sur le bouton rouge, le fil vert sur le bouton vert. » est une vraie réplique.", vrai: true },
+        { texte: "« Le fil bleu dans la prise, et on n'en parle plus. » est une vraie réplique.", vrai: false },
+        { texte: "Chaudard est sergent-chef.", vrai: true },
+        { texte: "Pithivier est le colonel de la compagnie.", vrai: false, info: "Pithivier, colonel ? Jamais de la vie." }
       ] }
   ],
 
@@ -121,7 +144,12 @@ window.BURGER = {
     { texte: "Serge Karamazov est garde du corps", vrai: true },
     { texte: "« Le gras, c'est la vie » : Perceval", vrai: false },
     { texte: "La Classe américaine a été tournée avec des acteurs français", vrai: false },
-    { texte: "Le tueur de « Red is Dead » utilise une pelle et un râteau", vrai: false }
+    { texte: "Le tueur de « Red is Dead » utilise une pelle et un râteau", vrai: false },
+    { texte: "Chaudard est joué par Pierre Mondy", vrai: true },
+    { texte: "Pithivier est joué par Jean Lefebvre", vrai: true },
+    { texte: "Dans le premier film, Tassin est joué par Aldo Maccione", vrai: true },
+    { texte: "La 7e compagnie se passe pendant la Première Guerre mondiale", vrai: false },
+    { texte: "« J'ai glissé, chef ! » : la 7e compagnie", vrai: true }
   ],
 
   burgerDeLaMort: {
