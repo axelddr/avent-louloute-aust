@@ -138,43 +138,92 @@
   function texteVisible() { return !voixActive() || reglages.lecture !== 'lu'; }
   function amorcerVoix() { // iPhone / iPad : la première phrase doit partir d'un clic
     if (!voixActive()) return;
-    try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); } catch (e) { /* rien */ }
+    try { if (!occupe()) { var u = new SpeechSynthesisUtterance('.'); u.volume = 0; u.rate = 2; synth.speak(u); } } catch (e) { /* rien */ }
   }
   /* Découpe en phrases : les navigateurs coupent parfois les textes longs. */
   function decouper(txt) {
-    var propre = txt.replace(/[«»]/g, '').replace(/…/g, '...').replace(/\s+/g, ' ').trim();
+    var propre = txt.replace(/[«»]/g, '').replace(/\s*(…|\.\.\.)\s*/g, ', ').replace(/:\s*,\s*/g, ': ')
+      .replace(/,\s*\./g, '.').replace(/([!?])\s*\./g, '$1').replace(/^[,\s]+/, '').replace(/\s+/g, ' ').trim();
     var morceaux = propre.match(/[^.!?]+[.!?]*\s*/g) || [propre];
     return morceaux.map(function (m) { return m.trim(); }).filter(function (m) { return m.length > 0; });
   }
   var enCours = []; // on garde les phrases en mémoire, sinon Safari peut les oublier en route
+  var derniereCoupure = 0;
   function occupe() {
     try { return synth.speaking || synth.pending; } catch (e) { return false; }
   }
+  function couper() {
+    if (!synth || !occupe()) return;
+    try { synth.cancel(); } catch (e) { /* rien */ }
+    derniereCoupure = Date.now();
+  }
+  /* Safari préfère l'objet voix de la liste du moment. */
+  function voixCourante() {
+    if (!voixFr) choisirVoix();
+    if (!voixFr) return null;
+    var l = synth.getVoices();
+    for (var i = 0; i < l.length; i++) if (l[i].voiceURI === voixFr.voiceURI) return l[i];
+    return voixFr;
+  }
+  /* Envoie les phrases au moteur. Si rien ne démarre (moteur coincé), on réessaie une fois,
+     puis on affiche un bouton pour relancer la voix d'un clic. */
+  function envoyer(morceaux, id, finir, essai) {
+    if (id !== jetonParole) return;
+    var demarre = false, v = voixCourante();
+    try { if (synth.paused) synth.resume(); } catch (e) { /* rien */ }
+    enCours = morceaux.map(function (m, i) {
+      var u = new SpeechSynthesisUtterance(m);
+      u.lang = v ? v.lang : 'fr-FR';
+      if (v) u.voice = v;
+      u.rate = 1.05;
+      u.onstart = function () { demarre = true; alerteVoix(false); };
+      if (i === morceaux.length - 1) u.onend = function () { demarre = true; finir(); };
+      u.onerror = function (e) {
+        if (e && (e.error === 'interrupted' || e.error === 'canceled')) return;
+        if (essai < 1) return; // le chien de garde va réessayer
+        finir();
+      };
+      return u;
+    });
+    enCours.forEach(function (u) { try { synth.speak(u); } catch (e) { /* le chien de garde s'en charge */ } });
+    setTimeout(function () {
+      if (id !== jetonParole || demarre) return;
+      if (essai === 0) {
+        try { synth.cancel(); } catch (e) { /* rien */ }
+        derniereCoupure = Date.now();
+        setTimeout(function () { envoyer(morceaux, id, finir, 1); }, 300);
+      } else if (essai === 1) {
+        alerteVoix(true, function () { // appelé depuis un clic : le navigateur l'autorise
+          try { synth.cancel(); } catch (e) { /* rien */ }
+          envoyer(morceaux, id, finir, 2);
+        });
+      }
+    }, 1500);
+  }
+  /* Petit bandeau « la voix ne démarre pas », avec un bouton pour la relancer. */
+  var bandeauVoix = null;
+  function alerteVoix(montrer, relancer) {
+    if (!montrer) { if (bandeauVoix) bandeauVoix.classList.add('cache'); return; }
+    if (!bandeauVoix) {
+      bandeauVoix = el('button', 'alerte-voix');
+      document.body.appendChild(bandeauVoix);
+    }
+    bandeauVoix.textContent = '🔇 La voix ne démarre pas : touche ici pour la relancer';
+    bandeauVoix.classList.remove('cache');
+    bandeauVoix.onclick = function () { bandeauVoix.classList.add('cache'); relancer(); };
+  }
   /* Lit un texte, puis appelle fin() (une seule fois, sauf si on a été coupé entre-temps).
-     Safari et Chrome avalent une phrase lancée juste après cancel() : on attend un peu après une coupure. */
+     Safari et Chrome avalent une phrase lancée juste après cancel() : on laisse 250 ms après une coupure. */
   function parler(txt, fin) {
     var id = ++jetonParole, fait = false;
     function finir() { if (fait || id !== jetonParole) return; fait = true; if (fin) fin(); }
     if (!voixActive() || !txt) { setTimeout(finir, 0); return; }
-    if (!voixFr) choisirVoix();
-    var coupe = occupe();
-    if (coupe) { try { synth.cancel(); } catch (e) { /* rien */ } }
+    couper();
     var morceaux = decouper(txt);
-    setTimeout(function () {
-      if (id !== jetonParole) return;
-      try { if (synth.paused) synth.resume(); } catch (e) { /* rien */ }
-      enCours = morceaux.map(function (m, i) {
-        var u = new SpeechSynthesisUtterance(m);
-        u.lang = voixFr ? voixFr.lang : 'fr-FR';
-        if (voixFr) u.voice = voixFr;
-        u.rate = 1.05;
-        if (i === morceaux.length - 1) u.onend = finir;
-        u.onerror = function (e) { if (!e || (e.error !== 'interrupted' && e.error !== 'canceled')) finir(); };
-        return u;
-      });
-      enCours.forEach(function (u) { try { synth.speak(u); } catch (e) { finir(); } });
-    }, coupe ? 180 : 30);
-    setTimeout(finir, 3000 + txt.length * 90); // filet de sécurité si la voix ne prévient pas
+    var attente = Math.max(0, 250 - (Date.now() - derniereCoupure));
+    if (attente === 0) envoyer(morceaux, id, finir, 0); // tout de suite : garde l'autorisation du clic
+    else setTimeout(function () { envoyer(morceaux, id, finir, 0); }, attente);
+    setTimeout(finir, 4000 + txt.length * 90); // filet de sécurité si la voix ne prévient jamais
   }
   function parlerApres(ms, txt, fin) {
     var id = jetonParole;
@@ -182,7 +231,8 @@
   }
   function taire() {
     jetonParole++;
-    if (synth && occupe()) { try { synth.cancel(); } catch (e) { /* rien */ } }
+    couper();
+    alerteVoix(false);
   }
   /* Zone « question » : le texte, ou le micro si les questions sont seulement lues. */
   function zoneQuestion(texte, cls, aLire) {
@@ -399,7 +449,7 @@
           poserQuestion({
             avance: 'Nugget ' + (i + 1) + ' / ' + B.nuggets.length,
             question: q.question,
-            lecture: q.question + ' ' + q.choix.map(function (c, j) { return NOMBRES[j] + ' : ' + c; }).join('. ') + '.',
+            lecture: q.question + '. ' + q.choix.map(function (c, j) { return NOMBRES[j] + ' : ' + c; }).join('. ') + '.',
             choix: q.choix, bonne: q.reponse, info: q.info, suite: ensuite
           });
         }, suite);

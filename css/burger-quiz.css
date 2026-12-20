@@ -213,3 +213,9 @@ body {
   .btn { padding: 10px 12px; }
   .regle { margin-bottom: 10px; }
 }
+
+.alerte-voix {
+  position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 20;
+  font: inherit; font-weight: 900; font-size: 17px; padding: 12px 20px; cursor: pointer;
+  background: var(--jaune); color: var(--noir); border: var(--trait); border-radius: 999px; box-shadow: 4px 4px 0 var(--noir);
+}
