@@ -304,7 +304,7 @@ window.JOURS = [
   // Chaque chute calme un peu la ligne ; après 3 chutes, il descend te tenir la main. Au bout : câlin… et la surprise.
   { jour: 22, graine: 13, titre: "La slackline du chalet", sousTitre: "Camprieu, au pied de l'Aigoual… on joue les funambules ? 🤸",
     biome: "chalet", copain: "Axel", copine: "Océane",
-    surprise: { type: "mot", texte: "Écris ici ton petit mot 🏔️", signature: "— Moi ❤" } },
+    surprise: { type: "mot", texte: "Ce week-end était trop bien 🏔️ Et j'ai hâte que tu rentres pour y retourner avec toi ❤", signature: "— Moi ❤" } },
 
   // Jour 23 : le rooftop de l'Arbre Blanc à Montpellier, au coucher du soleil.
   // La loutre est barmaid derrière le comptoir : elle sert un verre de blanc… et la surprise ci-dessous.
