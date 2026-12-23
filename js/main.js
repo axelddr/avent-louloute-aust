@@ -45,13 +45,16 @@ window.AV = window.AV || {};
     return { jours: {} };
   })();
   function sauver() { try { localStorage.setItem('av_progression', JSON.stringify(progression)); } catch (e) { } }
-  function nbTrouves() { var n = 0; for (var k in progression.jours) if (progression.jours[k]) n++; return n; }
+  function nbTrouves() { var n = 0; for (var k in progression.jours) if (progression.jours[k] && k <= 24) n++; return n; } // le 25 est un bonus : on reste sur 24 portes
 
   // Les portes s'ouvrent à minuit à l'heure de Perth (UTC+8, pas d'heure d'été), quel que soit le réglage de l'appareil.
   // CONFIG.fuseau = décalage en heures par rapport à l'heure universelle (8 pour Perth).
   var FUSEAU = (window.CONFIG && typeof window.CONFIG.fuseau === 'number') ? window.CONFIG.fuseau : 8;
   function ouverture(n) { return Date.UTC(CONFIG.annee, 11, n) - FUSEAU * 3600000; } // minuit le n décembre, heure de Perth
   function debloque(n) { return TEST || Date.now() >= ouverture(n); }
+  // L'avion du village (jour 25) n'existe que pendant CONFIG.avion : du 25 à minuit au 25 inclus, heure de Perth
+  var AVION = CONFIG.avion || { du: 25, au: 25 };
+  function avionDispo() { return TEST || (Date.now() >= ouverture(AVION.du) && Date.now() < ouverture(AVION.au + 1)); }
   function aujourdhui() {
     var d = new Date(Date.now() + FUSEAU * 3600000); // la date « à Perth », lue en UTC
     return (d.getUTCFullYear() === CONFIG.annee && d.getUTCMonth() === 11 && d.getUTCDate() <= 24) ? d.getUTCDate() : 0;
@@ -123,22 +126,31 @@ window.AV = window.AV || {};
   }
 
   function allerHub(depuisJour) {
-    var m = AV.biomes.hub(etats());
+    var avecAvion = avionDispo();
+    var m = AV.biomes.hub(etats(), avecAvion ? { monter: function () { fondu(function () { allerJour(25); }); } } : null);
+    m.avecAvion = avecAvion;
     installer(m);
     if (AV.avatars) joueur.habiller(AV.avatars.tenue(null));
     jourCfg = null;
-    if (depuisJour) {
-      var p = m.portails[depuisJour - 1];
+    var p = depuisJour ? (m.portails[depuisJour - 1] || m.avion) : null; // jour 25 : on revient devant le ponton de l'avion
+    if (p) {
       var a = Math.atan2(p.x, p.z);
       joueur.placer(Math.sin(a) * 18.8, Math.cos(a) * 18.8, a + Math.PI, m);
       cam.lacet = a;
       placerCamera(1);
     }
     var a2 = aujourdhui(), n = nbTrouves(), s = (m.meteo ? m.meteo + ' · ' : '') + '⭐ ' + n + ' / 24 portes ouvertes';
-    if (a2 && !progression.jours[a2]) s += ' · Aujourd\'hui : porte ' + a2 + ' ✨ suis la lumière';
+    if (avecAvion && !TEST) s += ' · ✈️ Un avion se pose au bord de l\'eau…';
+    else if (a2 && !progression.jours[a2]) s += ' · Aujourd\'hui : porte ' + a2 + ' ✨ suis la lumière';
     else if (!TEST && Date.now() < ouverture(1)) s += ' · Rendez-vous le 1er décembre !';
     titreHud(CONFIG.titre, s);
     $('btn-village').classList.add('cache');
+  }
+
+  // Page restée ouverte la nuit du 24 au 25 : l'avion apparaît (ou disparaît) tout seul au village, sans recharger
+  function verifierAvion() {
+    if (jourCfg || transition || !monde || monde.avecAvion === avionDispo()) return;
+    if (enJeu) fondu(function () { allerHub(0); }); else allerHub(0);
   }
 
   function allerJour(n) {
@@ -420,7 +432,7 @@ window.AV = window.AV || {};
     enJeu = true;
     horloge.getDelta();
     var j = parseInt(params.get('jour'), 10);
-    if (j >= 1 && j <= 24 && debloque(j)) fondu(function () { allerJour(j); });
+    if ((j >= 1 && j <= 24 && debloque(j)) || (j === 25 && avionDispo())) fondu(function () { allerJour(j); });
   }
 
   function init() {
@@ -470,6 +482,7 @@ window.AV = window.AV || {};
     $('btn-commencer').onclick = commencer;
 
     allerHub(0);
+    setInterval(verifierAvion, 5000);
     requestAnimationFrame(boucle);
     if (params.get('demarrer') === '1') commencer();
 

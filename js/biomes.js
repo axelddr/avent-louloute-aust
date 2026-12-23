@@ -916,7 +916,47 @@ window.AV = window.AV || {};
     return g;
   }
 
-  AV.biomes.hub = function (etats) {
+  // L'hydravion du 25 décembre : il surgit du ciel, se pose sur l'océan et vient s'amarrer au ponton (js/biome-philippines.js)
+  function amarrerAvion(m, H, avion) {
+    var A = Math.PI * 5 / 6, ux = Math.sin(A), uz = Math.cos(A), EAU = -0.45, R0 = 24.4, R1 = 33.8, PY = 0.35; // entre les portes 10 et 11
+    function pont(x, z) { // hauteur du ponton (null si on n'est pas dessus)
+      var r = x * ux + z * uz, l = x * uz - z * ux;
+      return Math.abs(l) < 1.2 && r > R0 && r < R1 ? AV.lerp(H(x, z), Math.max(PY, H(x, z)), lisse(R0, R0 + 1.6, r)) : null;
+    }
+    m.hauteur = function (x, z) { var h = pont(x, z); return h == null ? H(x, z) : h; };
+    m.autorise = function (x, z) { return m.hauteur(x, z) > -0.6; };
+    m.surfaceA = function (x, z) { return pont(x, z) != null ? 'bois' : 'sable'; };
+    var po = AV.deco.ponton(R1 - R0 - 0.9, 2.4, 2.6), rm = (R0 + R1 + 0.9) / 2; po.position.set(ux * rm, PY, uz * rm); po.rotation.y = A; m.groupe.add(po);
+    // lanternes le long du ponton, faisceau de lumière et pancarte au-dessus de l'avion
+    [27.5, 33.4].forEach(function (r) {
+      [-1, 1].forEach(function (s) {
+        var p = AV.deco.lampadaire('#ffd98a'); p.scale.setScalar(0.62); p.position.set(ux * r + s * uz * 1.35, PY - 0.1, uz * r - s * ux * 1.35); p.rotation.y = A + (s > 0 ? -1 : 1) * Math.PI / 2; m.groupe.add(p);
+      });
+    });
+    var ra = 39.6, ax = ux * ra, az = uz * ra, faisceau = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 60, 14, 1, true), new THREE.MeshBasicMaterial({ color: '#ffe08a', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+    faisceau.position.set(ax, 30, az); m.groupe.add(faisceau);
+    var pan = AV.texteSprite('✈️ 25', { fond: 'rgba(192,57,43,.92)', largeur: 4.2, echelle: 0.6 }); pan.position.set(ax, 6, az); m.groupe.add(pan);
+    var hy = AV.deco.hydravion(); m.groupe.add(hy);
+    var DUREE = 11, t0 = 0, son = false, cap = A + Math.PI, FIN = cap + 0.62;
+    m.avion = { x: ux * 22, z: uz * 22, pret: false };
+    var porte = { x: ux * 32.6, z: uz * 32.6, rayon: 3.4, texte: '<b>25 décembre</b> · 🎁 Quelqu\'un t\'attend très loin d\'ici…<br>✈️ ✋ pour monter dans l\'avion', fn: function () { hy.userData.gaz = 1; avion.monter(); } };
+    m.anime(function (dt, t) {
+      t0 += dt; var k = Math.min(1, t0 / DUREE), reste = Math.pow(1 - k, 2);
+      if (!son && k < 1) { son = true; AV.audio.drone(true); }
+      if (son && k > 0.93) { son = null; AV.audio.drone(false); }
+      var r = ra + 190 * reste, y = EAU + 34 * lisse(0.32, 1, Math.pow(1 - k, 1.1)) + Math.sin(t * 1.4) * 0.06;
+      hy.position.set(ux * r, y, uz * r);
+      hy.rotation.set(k < 1 && y > 1 ? 0.06 : Math.sin(t * 1.1) * 0.012, AV.lerp(cap, FIN, lisse(0.8, 1, k)), Math.sin(t * 0.9) * (y > 2 ? 0.05 : 0.014));
+      hy.userData.tourner(dt, hy.userData.gaz ? 1 : k < 0.92 ? 1 : Math.max(0.12, 1 - (t0 - DUREE * 0.92) / 3));
+      hy.userData.pilote.m.tete.rotation.y = Math.sin(t * 0.7) * 0.5;
+      if (k >= 1 && !m.avion.pret) { m.avion.pret = true; m.interactifs.push(porte); } // on monte une fois l'avion amarré
+      faisceau.material.opacity = lisse(0.9, 1, k) * (0.17 + Math.sin(t * 3) * 0.07); pan.visible = k > 0.9; pan.position.y = 6 + Math.sin(t * 2) * 0.15;
+    });
+    m.nettoyer = function () { AV.audio.drone(false); };
+  }
+
+  // avion (facultatif) : { monter: fn } → l'hydravion du 25 décembre arrive et s'amarre au bout d'un ponton, côté océan
+  AV.biomes.hub = function (etats, avion) {
     var rng = AV.rng(2512);
     var ciel = { haut: '#2f8fe0', bas: '#c4e8ff', brouillard: '#cdeaff', hemi: ['#ffffff', '#c9a878', 0.68], soleil: ['#fff1d0', 0.85, [-25, 45, -55]] };
     var H = function (x, z) {
@@ -932,6 +972,7 @@ window.AV = window.AV || {};
       brouillard: [40, 160], autorise: function (x, z) { return H(x, z) > -0.6; }
     });
     m.meteo = '☀️ 34 °C à Perth';
+    if (avion) amarrerAvion(m, H, avion);
     m.cielEtLumieres(ciel);
     m.groupe.add(AV.terrain(140, 90, H, function (x, z, y) {
       var d = Math.sqrt(x * x + z * z);
@@ -1225,7 +1266,7 @@ window.AV = window.AV || {};
 
   // outils partagés avec les biomes définis dans d'autres fichiers (js/biome-*.js)
   AV.Monde = Monde;
-  AV.outils = { panneau: panneau, coneRaye: coneRaye, varier: varier, lisse: lisse, guirlande: guirlande, guirlandeEntre: guirlandeEntre };
+  AV.outils = { palmier: palmier, mouette: mouette, panneau: panneau, coneRaye: coneRaye, varier: varier, lisse: lisse, guirlande: guirlande, guirlandeEntre: guirlandeEntre };
 
   // Point d'entrée
   AV.creerMonde = function (cfg) {
