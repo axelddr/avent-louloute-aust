@@ -3,7 +3,7 @@
    =====================================================================
 
    Pour chaque jour :
-     jour      : 1 à 24 (débloqué le N décembre de CONFIG.annee)
+     jour      : 1 à 24 (débloqué le N décembre de CONFIG.annee) · 25 = l'avion du village (CONFIG.avion)
      titre     : le nom du souvenir
      sousTitre : petite phrase affichée en haut de l'écran (optionnel)
      nom       : (optionnel) prénom de l'animal, ex. "Charlie"
@@ -38,7 +38,10 @@ window.CONFIG = {
   titre: "Louloute's Advent Calendar",
   sousTitre: "Un calendrier de l'Avent rien que pour toi",
   indiceApres: 120,      // secondes avant les premiers indices (étincelles + son)
-  indiceChaudFroid: 240  // secondes avant l'indice « chaud / froid »
+  indiceChaudFroid: 240, // secondes avant l'indice « chaud / froid »
+  // L'avion du jour 25, au bord de l'eau dans le village : visible du … au … décembre inclus (heure de Perth).
+  // Avant et après, il n'existe pas. Pour le laisser après Noël : au: 31
+  avion: { du: 25, au: 25 }
 };
 
 window.JOURS = [
@@ -354,5 +357,12 @@ window.JOURS = [
     // les répliques d'Axel au bord de la terrasse (la dernière = le cœur dans le ciel) et le texte dans le ciel
     final: ["Regarde… le ciel est rien qu'à nous ce soir ✨", "24 jours, 24 souvenirs… et chacun de ces moments avec toi vaut de l'or ❤", "Le plus beau, c'est que ce n'est que le début 🥰", "Joyeux Noël, ma Louloute 🎄❤"],
     texteCiel: "Joyeux Noël ❤",
-    surprise: { type: "mot", texte: "Joyeux Noël mon amour.\nMerci pour ces 24 souvenirs… et pour tous ceux qui arrivent.", signature: "— Moi ❤" } }
+    surprise: { type: "mot", texte: "Joyeux Noël mon amour.\nMerci pour ces 24 souvenirs… et pour tous ceux qui arrivent.", signature: "— Moi ❤" } },
+
+  // Jour 25 : pas de porte ! Le 25 décembre, un hydravion se pose sur l'eau au village (voir CONFIG.avion) et l'emmène aux Philippines.
+  // Le vol → Axel l'attend sur la plage (câlin) → le bateau (elle prend la barre jusqu'à la lumière) → plongée :
+  // nager à côté des 3 requins-baleines jusqu'à remplir la jauge, puis main dans la main… et la surprise ci-dessous.
+  { jour: 25, graine: 25, titre: "Cap sur les Philippines", sousTitre: "Un avion, un bateau… et des géants 🦈",
+    biome: "philippines", copain: "Axel", copine: "Océane",
+    surprise: { type: "mot", texte: "Joyeux Noël mon amour 🎄\nMon cadeau : toi, moi, les Philippines…\net nager avec les requins-baleines 🦈❤", signature: "— Moi ❤" } }
 ];
