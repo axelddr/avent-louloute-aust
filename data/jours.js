@@ -40,8 +40,8 @@ window.CONFIG = {
   indiceApres: 120,      // secondes avant les premiers indices (étincelles + son)
   indiceChaudFroid: 240, // secondes avant l'indice « chaud / froid »
   // L'avion du jour 25, au bord de l'eau dans le village : visible du … au … décembre inclus (heure de Perth).
-  // Avant et après, il n'existe pas. Pour le laisser après Noël : au: 31
-  avion: { du: 25, au: 25 }
+  // Avant et après, il n'existe pas. Pour ne le montrer que le jour de Noël : au: 25
+  avion: { du: 25, au: 31 }
 };
 
 window.JOURS = [
